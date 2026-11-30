@@ -1,0 +1,317 @@
+# Skylet: Weather, Air Quality & Moon
+
+GNOME Shell extension. Weather in the top bar, a popup with forecast, comparison with yesterday, air quality, and moon phase. Data from Open-Meteo, no API key.
+
+Design canvas (all screens, clickable): https://claude.ai/artifact/9FmMhuRTtK7pgiHaBo6WTM
+The canvas is the visual reference. This file is the source of truth for behaviour.
+The canvas shows some features that v1 does not have. §11 lists them. Reason: the scope review on 2026-11-29 postponed them.
+
+---
+
+## 1. Basics
+
+| Item | Value |
+|---|---|
+| Name (metadata `name`) | Skylet: Weather, Air Quality & Moon |
+| UUID | `skylet@nexusframe.github.io` |
+| Settings schema | `org.gnome.shell.extensions.skylet` |
+| Target | GNOME Shell 46 only (`shell-version: ["46"]`). Add more later only if needed. |
+| Language | GJS, ES modules (GNOME 45+ style). No build step, no npm. |
+| License | GPL-2.0-or-later |
+| Data | Open-Meteo (forecast, air quality, geocoding). Free tier, non-commercial, CC BY 4.0. |
+
+Description for extensions.gnome.org:
+
+> Weather in your top bar: hourly and 7-day forecast, comparison with yesterday ("3° warmer than yesterday"), air quality (European AQI), moon phase. Powered by Open-Meteo, no API key needed.
+
+Donations: `metadata.json` field `"donations": {"buymeacoffee": "<handle>", "kofi": "<handle>"}`. Each value is a handle, not a URL. Fill in the handles in milestone 4. Do not add the `donations` key before milestone 4. Reason: EGO requires that `donations` is dropped when it has no keys. No paid features. Open-Meteo terms allow voluntary donations on the free tier.
+
+`metadata.json` also declares `uuid`, `name`, `description`, `shell-version`, `url`, `settings-schema`, `gettext-domain` and `version-name` (e.g. `"1.0"`). Do not add `version`. Reason: EGO sets it.
+`version-name` is the only source of the version. The User-Agent (§3) and the About page read it with `this.metadata['version-name']`. Reason: `version` exists only after installation from EGO. Check on first run that GNOME 46 accepts the key without a log warning (documented, not tested).
+
+---
+
+## 2. Screens
+
+Main flow: First run → Top bar indicator → Popup → (Air quality | Day detail | Preferences).
+
+### 2.1 Top bar indicator
+- `PanelMenu.Button` with an `St.Icon` (weather icon) and an `St.Label` (temperature, e.g. `7°`). No text description.
+- Position: always on the right side of the panel.
+- Status dot (small `St.Widget`, round) only when something matters:
+  - **Blue** `#62A0EA`: rain now or within 15 minutes. Rule: the current `minutely_15` slot or the next slot has precipitation ≥ 0.1 mm. The current slot is the slot whose `minutely_15.time` is the latest time ≤ now in location time (§3, `utc_offset_seconds`).
+  - A 15-min timer re-checks the rule with the data in memory. It sends no request. Reason: the data covers 75 min, so the dot stays correct between refreshes for every `refresh-interval`. Remove the previous source before you create the timer, and remove it in `disable()`.
+  - **Orange** `#FF7800`: European AQI ≥ `aqi-dot-threshold` (default 60, "Poor").
+  - Rain wins if both apply.
+  - `panel-dot-rain` / `panel-dot-aqi` off: no dot and no popup reason line for that dot.
+- Clear night (`is_day = 0` and weather code 0 or 1): icon = current moon phase, if `panel-moon-icon` is on.
+- Stale data (state `stale`, §3.6): icon and label at reduced opacity.
+- GNOME Shell has no tooltips on panel buttons, so the *reason* for a dot or stale state is shown as the first line of the popup: "Raining now" (current slot), "Rain in 15 min" (next slot), "Updated 2 h ago".
+
+### 2.2 First run (no location set)
+Shown inside the popup instead of the normal content.
+- Title "Where should Skylet look?", short text.
+- City search field → Open-Meteo geocoding, up to 5 results as rows ("Kraków — Lesser Poland, Poland").
+- Note: "Your coordinates are only sent to Open-Meteo to fetch forecasts. No account, no API key."
+
+### 2.3 Popup (main view)
+Sections have a fixed order. Width is fixed at ~420 px.
+
+1. **Header**: location name, "Updated N min ago", Refresh button, Preferences button (opens prefs with `Extension.openPreferences()`).
+   - The Refresh button is inactive (`reactive: false`, dimmed) for 10 min after the last request. The "Updated N min ago" line tells why. Reason: the 10-min request limit (§3.6) applies to every request.
+   - The Retry button in "Couldn't update · Retry" (§3.6) follows the same rule.
+2. **Current conditions**: large icon, temperature, condition text, "Feels like X° · H Y° L Z°", then 3 fixed **quick-fact chips**: wind (`14 km/h SW`), UV index (`UV 1`), pressure trend (rules in §2.5): "Pressure ↓" for Falling and Falling fast, "Pressure ↑" for Rising and Rising fast, "Pressure steady" without an arrow.
+   - Under it, a one-line rain hint: "Rain likely 18:00–20:00". Rule: take the remaining hours of today with `precipitation_probability` ≥ 50 %. Merge consecutive hours into one window. Show the first window only. No such hour: no line.
+3. **Compare with yesterday**: one line, e.g. "**3° warmer than yesterday** · calmer wind". Rules in §4. Hidden when `compare-enabled` is off.
+4. **Next hours**: 8 columns, no scroll (about 47 px each). Reason: 12 columns in ~380 px are too narrow, and horizontal scroll in a `PopupMenu` needs extra code. Each: time, icon, temperature, today's bar, yesterday's ghost bar (dashed outline), precipitation chance if > 0. Legend: today / yesterday.
+5. **7 days**: rows with day name, icon, precipitation chance, low, range bar (shared min/max across the week), high. Today's row shows a white dot at the current temperature. Clicking a row opens **Day detail** for that day.
+6. **Air quality** card: AQI number, level name + coloured dot, "Better than yesterday (41)". Click → Air quality view.
+7. **Moon** card: phase icon, phase name, "% lit · full in N days", moonrise and moonset.
+8. **Footer**: "Weather and air data: Open-Meteo · CAMS" (required attribution).
+
+Air and Moon cards sit side by side.
+
+### 2.4 Air quality view
+Back button ("← Air quality") returns to the main view.
+- Big AQI number + level + dot, index name ("European AQI"), one-line meaning, comparison with yesterday.
+- 6-band scale with a marker: Good, Fair, Moderate, Poor, Very poor, Extremely poor (colours in §6).
+- Next 12 hours: small bars coloured by band.
+- Pollutants: PM2.5, PM10, NO₂, O₃ with value (µg/m³) and level text (never colour alone).
+- Footer: "Air quality: CAMS European Air Quality Forecast via Open-Meteo".
+
+### 2.5 Day detail view
+Back button ("← Today · Wed 25 Nov").
+- Summary: icon, high/low, short condition text.
+- Comparison chips: temperature, wind, rain. Today is compared with yesterday. Tomorrow is compared with today. Further days have no chips.
+- Tiles (2 × 3 grid), text and icons only:
+  - Wind: speed, compass arrow, "From SW · gusts 24 km/h"
+  - Pressure: hPa, trend text: change over 6 h ≤ −3 hPa "Falling", ≤ −6 "Falling fast", ≥ +3 "Rising", ≥ +6 "Rising fast", else "Steady"
+  - Humidity: %, dew point (from hourly data; `current` has no dew point)
+  - UV index: value, level (0–2 Low, 3–5 Moderate, 6–7 High, 8–10 Very high, 11+ Extreme), short advice
+  - Visibility: km (from hourly data), mist hint if visibility < 1 km expected later
+  - Sun: sunrise, sunset, daylight duration
+
+### 2.6 Preferences (`prefs.js`, `ExtensionPreferences.fillPreferencesWindow()`)
+Follows system light/dark style automatically. Use libadwaita 1.5 widgets only, no hard-coded colours.
+
+Pages:
+- **General**:
+  - Location: current location + Change… → search dialog (milestone 4; milestone 1 uses name, latitude and longitude rows). In milestone 1, an empty name row shows the hint "Name required". Reason: an empty `location-name` means no location (§5), even with latitude and longitude set.
+  - Units: temperature °C/°F, wind km/h · m/s · mph · kn, precipitation mm/inch.
+  - Compare with yesterday: switch, compare using feels-like/actual, ignore changes under N°. N is shown in the user's temperature unit.
+  - Data: refresh interval 15/30/60 min.
+  - Support: donation link, report a problem link.
+- **Panel**: show rain dot, show air-quality dot, air-quality dot threshold (`Adw.SpinRow`), moon icon at night.
+- **About**: version, data sources and attribution, license.
+
+---
+
+## 3. Data
+
+All requests async with `Soup.Session` (libsoup 3) and a `Gio.Cancellable`. Set a `User-Agent` like `Skylet/<version-name> (+https://github.com/nexusframe/skylet)`. Do not log coordinates. One forecast call and one air-quality call per refresh. Default refresh 30 min; also refresh when the popup opens and data is older than 10 min.
+
+Units: always request metric units (Open-Meteo defaults: °C, km/h, mm). Do all logic and thresholds in these base units. Convert to the user's units only for display, in `lib/units.js`. Reason: one set of thresholds, and a unit change applies at once without a new request.
+
+Time: all "now" and "today" logic uses the location's local time, not the system time. Reason: the location can be in a different time zone than the system.
+- `timezone=auto` returns local ISO strings without an offset. Do not parse them with `new Date()`. Reason: GJS reads such a string in the system time zone.
+- The "Now" slot: `current.time` truncated to the hour, found in `hourly.time` (same rule as §4).
+- "Today": the first 10 characters of `current.time` (`YYYY-MM-DD`). Use it for the Today row and the rain hint.
+- Compare times as strings. Use `utc_offset_seconds` only where location time must meet the system clock, e.g. to move "Now" forward between refreshes.
+- Data age is the system time now minus the system time of the last successful forecast request. "Updated N min ago" and the 60-min limit in §3.6 use it. Do not use `current.time`. Reason: data age measures elapsed time, so the time zone does not matter.
+
+### 3.1 Forecast
+`GET https://api.open-meteo.com/v1/forecast`
+
+```
+latitude, longitude
+timezone=auto
+past_days=1
+forecast_days=7
+current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,
+        wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,uv_index
+hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,
+       weather_code,is_day,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,
+       pressure_msl,relative_humidity_2m,dew_point_2m,visibility,uv_index
+daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,
+      precipitation_probability_max,sunrise,sunset,daylight_duration,uv_index_max,
+      wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,
+      moonrise,moonset
+minutely_15=precipitation
+forecast_minutely_15=5
+```
+`forecast_minutely_15=5` covers 75 min: the longest refresh (60 min) plus the current slot. Reason: the rain dot (§2.1) re-checks from memory between refreshes. Value 5 is not tested; the 2026-11-27 test used 2.
+
+Notes (tested with real requests on 2026-11-27):
+- All variable names above are accepted by the API, including `moonrise` and `moonset`.
+- `past_days=1` puts yesterday in the same response: hourly arrays start at yesterday 00:00 local time (192 entries for 8 days).
+- `minutely_15` slot 0 is the current 15-minute slot at request time. Between refreshes, find the current slot by time (§2.1).
+- 15-minute data is native only in Central Europe and North America; elsewhere it is interpolated from hourly. Fine for the rain dot.
+
+### 3.2 Air quality
+`GET https://air-quality-api.open-meteo.com/v1/air-quality`
+
+```
+latitude, longitude
+timezone=auto
+past_days=1
+forecast_days=2
+current=european_aqi,pm2_5,pm10,nitrogen_dioxide,ozone
+hourly=european_aqi
+```
+Attribution to Open-Meteo (CC BY 4.0) and to CAMS (Copernicus Atmosphere Monitoring Service) is required. The air-quality grid is coarser than the forecast grid (about 10 km).
+
+### 3.3 Geocoding
+`GET https://geocoding-api.open-meteo.com/v1/search?name=<query>&count=5&language=<locale>&format=json`
+Debounce typing by 300 ms. Remove the previous debounce source before you create a new one. Store name, admin1, country, latitude, longitude.
+
+### 3.4 Moon
+- **Phase and illumination: compute locally.** Synodic month = 29.530588853 days, reference new moon 2000-01-06 18:14 UTC. Age = days since reference mod synodic month. Illumination = (1 − cos(2π · age / synodic)) / 2. Eight phase names by age. Error is up to about ±0.6 day, so round "full in N days" to whole days.
+- Moonrise/moonset: from `daily` (`moonrise`, `moonset`, local ISO time). A day without a rise or a set may give `null` (not tested). Show "—" for `null`.
+- Hemisphere: mirror the drawing for southern latitudes.
+
+### 3.5 Weather codes (WMO) → icon + text
+Use system symbolic icons via `St.Icon({icon_name})`:
+
+| Codes | Text | Day icon | Night icon |
+|---|---|---|---|
+| 0 | Clear | weather-clear-symbolic | weather-clear-night-symbolic (or moon phase) |
+| 1 | Mainly clear | weather-few-clouds-symbolic | weather-few-clouds-night-symbolic (or moon phase) |
+| 2 | Partly cloudy | weather-few-clouds-symbolic | weather-few-clouds-night-symbolic |
+| 3 | Overcast | weather-overcast-symbolic | same |
+| 45, 48 | Fog | weather-fog-symbolic | same |
+| 51–57 | Drizzle | weather-showers-scattered-symbolic | same |
+| 61–67, 80–82 | Rain / showers | weather-showers-symbolic | same |
+| 71–77, 85, 86 | Snow | weather-snow-symbolic | same |
+| 95–99 | Thunderstorm | weather-storm-symbolic | same |
+| any other | Unknown | weather-severe-alert-symbolic | same |
+
+"Or moon phase" applies only when `panel-moon-icon` is on (§2.1).
+
+Moon phase icons: 8 own SVGs in `icons/`, named `moon-0.svg` (new moon) to `moon-7.svg` (waning crescent), loaded with `Gio.FileIcon`.
+
+### 3.6 Data states, caching and errors
+One state at a time:
+
+| State | Condition | Display |
+|---|---|---|
+| `none` | No data in memory and no valid cache | First run if no location, else "Loading…" |
+| `fresh` | Last request succeeded, data ≤ 60 min old | Normal |
+| `retrying` | Last request failed, data ≤ 60 min old | Normal + "Couldn't update · Retry" |
+| `stale` | Data > 60 min old | Reduced opacity in panel + "Updated N h ago" + "Couldn't update · Retry" |
+
+- The state depends on the forecast request only. If the air-quality request fails, the Air quality card shows "Air data unavailable" and the AQI dot is hidden. Old air data is not kept. Reason: one state and one timer; weather stays usable.
+- After a failed request, retry every 10 min until a request succeeds. A retry sends both requests together.
+- Never send requests more often than every 10 min. Reason: Open-Meteo free-tier limits (10,000 calls/day; Skylet uses about 96).
+- Exception: a location change sends the requests at once. First call `cancel()` on the running request and clear the data of the old location. Reason: old data under a new name is wrong, and location changes are rare.
+- Cache (milestone 4): save the last successful responses to a JSON file in `GLib.get_user_cache_dir()/skylet/`. Write it async. Store latitude and longitude in the file. On start, ignore the cache if its location differs from the settings or it is older than 24 h. A valid cache starts in state `stale` until the first request succeeds.
+
+---
+
+## 4. Comparison with yesterday
+
+- Compare **the same hour** today vs yesterday, not daily averages.
+- Find the current slot: take `current.time`, truncate it to the hour, and find that string in `hourly.time`.
+- Find yesterday's slot: take the current slot's local date and time, subtract one calendar day, and find that string in `hourly.time`. Do not use `index − 24`. Reason: a DST day has 23 or 25 hours. No match: skip the comparison.
+- Metric: `apparent_temperature` by default, `temperature_2m` if `compare-metric = actual`.
+- Δ = today − yesterday in °C, rounded to whole degrees. Convert N to the user's unit only for display.
+  - A temperature difference converts to °F as Δ × 1.8, without + 32. `lib/units.js` has a separate function for differences. Reason: the absolute formula gives a wrong difference. The prefs threshold N (§2.6) uses the same function.
+  - |Δ| < `compare-threshold` (°C, default 2): hide the line (or "About the same as yesterday" when it is the only comparison).
+  - `compare-threshold` ≤ |Δ| < 6 °C: "N° warmer/colder than yesterday".
+  - |Δ| ≥ 6 °C: "Much warmer/colder than yesterday (N°)".
+- Secondary phrase (pick the strongest one, max one):
+  - Wind (km/h): skip if yesterday < 3 km/h. Reason: avoid division by zero. Ratio ≥ 1.3 → "windier"; ≤ 0.7 → "calmer wind".
+  - Rain today vs yesterday's total (`precipitation_sum`, mm). "Some" means ≥ 1 mm. None → some: "rain today"; some → none: "dry today".
+- Ghost bars: yesterday's value for the same hours, dashed outline, behind/next to today's bar. Hypothesis, not tested: St CSS may not draw dashed borders. Test it in a nested session at the start of milestone 2.
+- Same logic for AQI: "Better/Worse than yesterday (N)" when EAQI differs by ≥ 5.
+
+---
+
+## 5. Settings (GSettings keys)
+
+| Key | Type | Default |
+|---|---|---|
+| `location-name` | s | `''` |
+| `location-admin1` | s | `''` |
+| `location-country` | s | `''` |
+| `latitude` / `longitude` | d | 0 |
+| `temperature-unit` | s (`celsius`/`fahrenheit`) | `celsius` |
+| `wind-unit` | s (`kmh`/`ms`/`mph`/`kn`) | `kmh` |
+| `precipitation-unit` | s (`mm`/`inch`) | `mm` |
+| `refresh-interval` | u (minutes, `15`/`30`/`60`) | 30 |
+| `compare-enabled` | b | true |
+| `compare-metric` | s (`apparent`/`actual`) | `apparent` |
+| `compare-threshold` | d (°C, 1–10) | 2.0 |
+| `aqi-dot-threshold` | u (European AQI, 20–100) | 60 |
+| `panel-dot-rain` / `panel-dot-aqi` | b | true |
+| `panel-moon-icon` | b | true |
+
+Use `<choices>` in the schema for string keys and `<range>` for number keys.
+No location means `location-name` is `''`.
+The extension listens to `changed` on settings and rebuilds only the affected part.
+
+---
+
+## 6. Visual tokens
+
+The popup inherits GNOME Shell styling; only these are custom (put them in `stylesheet.css` as classes):
+
+| Use | Colour |
+|---|---|
+| Today's bars / accent | `#78AEED` |
+| Yesterday ghost bars | dashed `#9A9AA2` |
+| Rain dot | `#62A0EA` |
+| Air dot / warning | `#FF7800` |
+| AQI Good / Fair / Moderate / Poor / Very poor / Extremely poor | `#2EC27E` / `#A6D94C` / `#F6D32D` / `#FF7800` / `#E01B24` / `#9141AC` |
+
+European AQI bands (Open-Meteo): 0–20 Good, 20–40 Fair, 40–60 Moderate, 60–80 Poor, 80–100 Very poor, 100+ Extremely poor.
+Card radius 14 px, row height ~38 px, popup width ~420 px.
+Text always accompanies colour (level names next to dots). Check contrast on both light and dark shell styles.
+
+---
+
+## 7. Notifications
+Postponed after v1. See §11.
+
+---
+
+## 8. Popup views implementation note
+The popup is one `PopupMenu` with a single content container (a `PopupBaseMenuItem` with `activate: false`). Main / Air quality / Day detail / First run are separate view classes swapped inside it (back button returns to main). Closing the menu resets to the main view.
+
+---
+
+## 9. Milestones
+
+1. **Core**, in 6 reviewable steps:
+   1. Skeleton: `metadata.json`, schema, `extension.js` with a `PanelMenu.Button` (icon + "--"), clean `enable()`/`disable()`.
+   2. API: `lib/api.js`, `lib/weatherCodes.js`, `lib/units.js`; one forecast request with a `Gio.Cancellable` (`cancel()` in `disable()`); the panel label shows the temperature. Reason: a request that runs during `disable()` must not touch destroyed widgets, so step 2 passes §10 alone.
+   3. Refresh: refresh timer, data states (§3.6 without cache), popup header.
+   4. Current conditions in the popup; prefs General page with name, latitude and longitude rows, units, refresh interval.
+   5. Next hours row (no ghost bars yet).
+   6. 7 days rows with range bars.
+2. **Comparison & air**: yesterday line and ghost bars, air quality card and view, panel dots.
+3. **Detail & moon**: day detail with tiles, moon card and panel moon icon, prefs Panel page.
+4. **Polish**: first run with geocoding search, cache, translations (gettext), donation handles, screenshots, EGO submission.
+
+---
+
+## 10. Acceptance checks (every milestone)
+- Enable/disable 20 times in a row: no errors in `journalctl -f -o cat /usr/bin/gnome-shell`.
+- Lock and unlock the screen, log out and back in: no errors, no leftover timers or widgets. This check needs the real session, not the nested one.
+- No network requests while disabled.
+- Works offline (shows stale data) and recovers when the network returns.
+- Every setting change applies without restarting the shell.
+- Prefs window looks right in both light and dark style.
+
+---
+
+## 11. Postponed after v1
+
+The scope review on 2026-11-29 removed these from v1. Reason: smaller code that the owner can explain line by line. Each item keeps its review notes for later.
+
+- **Auto-location (Geoclue)**: "Use my location" button and `auto-location` key. Note: `Geoclue-2.0.typelib` is installed on the target system.
+- **Notifications** (rain soon, poor air, full moon): needs a de-duplication state that survives shell restarts. Note: the GNOME 46 `MessageTray` API uses options objects (`new MessageTray.Source({...})`); test on 46. For the full-moon date, use API `daily=moon_phase` (fraction, 0.5 = full) instead of local math.
+- **Day detail charts**: three tabs (temperature, rain, wind) with `St.DrawingArea` + Cairo, pressure sparkline, sun arc. Note: GNOME 46 removed the `Clutter.cairo_*` helpers; use `cr.setSourceRGBA()`. Colours: temperature line `#FFBE6F` (area 14 % opacity), wind line `#57E389`, gusts dashed `#B8B8BE`.
+- **Pollen**: in Europe off-season values are `0.0`; outside Europe they are `null`. Hide on all-`null`; "Off season" when all < 1 grain/m³. No standard thresholds exist; MeteoSwiss classes are one option.
+- **US AQI**: needs its own bands, names and colours (Good, Moderate, Unhealthy for Sensitive Groups, Unhealthy, Very Unhealthy, Hazardous).
+- **Popup customization**: section order and visibility, quick-fact chip choice, hours shown (8/12/24). Note: 12 or 24 hours need a horizontal `St.ScrollView` with mouse-wheel handling; v1 shows 8 without scroll.
+- **Panel position** setting (left / center / right).
