@@ -1,0 +1,194 @@
+// Generated with AI for personal use.
+// Do NOT upload to extensions.gnome.org (EGO) unless you understand JavaScript
+// and can maintain this code.
+
+import GLib from 'gi://GLib';
+import Gio from 'gi://Gio';
+
+import {OpenMeteoClient} from '../lib/api.js';
+
+const MIN_REQUEST_GAP_SECONDS = 600;
+const RETRY_SECONDS = 600;
+const STALE_SECONDS = 3600;
+const LOCATION_DEBOUNCE_SECONDS = 2;
+
+function secondsSince(time) {
+    return (Date.now() - time) / 1000;
+}
+
+export class ForecastController {
+    constructor(settings, versionName, onChange) {
+        this._settings = settings;
+        this._onChange = onChange;
+
+        this._forecast = null;
+        this._lastRequestTime = null;
+        this._lastSuccessTime = null;
+        this._lastRequestFailed = false;
+        this._refreshSourceId = null;
+        this._locationSourceId = null;
+
+        this._settingsChangedId = this._settings.connect('changed', (_settings, key) => this._onSettingChanged(key));
+
+        this._client = new OpenMeteoClient(versionName);
+        this._cancellable = new Gio.Cancellable();
+
+        this._refresh();
+    }
+
+    getState() {
+        const hasLocation = this._hasLocation();
+        const ageSeconds = this._lastSuccessTime === null ? null : secondsSince(this._lastSuccessTime);
+        const stale = ageSeconds !== null && ageSeconds > STALE_SECONDS;
+        const gapPassed = this._lastRequestTime === null || secondsSince(this._lastRequestTime) >= MIN_REQUEST_GAP_SECONDS;
+
+        return {
+            locationName: this._settings.get_string('location-name'),
+            temperatureUnit: this._settings.get_string('temperature-unit'),
+            forecast: this._forecast,
+            ageMinutes: ageSeconds === null ? null : Math.floor(ageSeconds / 60),
+            stale,
+            canRefresh: hasLocation && gapPassed,
+            showRetry: hasLocation && (this._lastRequestFailed || stale),
+        };
+    }
+
+    refresh() {
+        this._refresh();
+    }
+
+    popupOpened() {
+        if (!this._hasLocation())
+            return;
+
+        if (this._lastSuccessTime === null || secondsSince(this._lastSuccessTime) > MIN_REQUEST_GAP_SECONDS)
+            this._refresh();
+    }
+
+    _hasLocation() {
+        return this._settings.get_string('location-name') !== '';
+    }
+
+    _refresh() {
+        if (!this._hasLocation())
+            return;
+
+        if (this._lastRequestTime !== null) {
+            const remainingSeconds = MIN_REQUEST_GAP_SECONDS - secondsSince(this._lastRequestTime);
+            if (remainingSeconds > 0) {
+                this._scheduleRefresh(Math.ceil(remainingSeconds));
+                return;
+            }
+        }
+
+        this._loadForecast();
+    }
+
+    async _loadForecast() {
+        this._lastRequestTime = Date.now();
+        const cancellable = this._cancellable;
+
+        let forecast;
+        try {
+            forecast = await this._client.fetchForecast(
+                this._settings.get_double('latitude'),
+                this._settings.get_double('longitude'),
+                cancellable);
+        } catch (error) {
+            if (cancellable.is_cancelled())
+                return;
+
+            if (!this._lastRequestFailed)
+                console.warn(`Skylet: forecast request failed: ${error.message}`);
+            this._lastRequestFailed = true;
+            this._scheduleRefresh(RETRY_SECONDS);
+            this._onChange();
+            return;
+        }
+
+        if (cancellable.is_cancelled())
+            return;
+
+        this._forecast = forecast;
+        this._lastSuccessTime = Date.now();
+        this._lastRequestFailed = false;
+        this._scheduleRefresh(this._settings.get_uint('refresh-interval') * 60);
+        this._onChange();
+    }
+
+    _scheduleRefresh(seconds) {
+        if (this._refreshSourceId !== null)
+            GLib.Source.remove(this._refreshSourceId);
+        this._refreshSourceId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, seconds, () => {
+            this._refreshSourceId = null;
+            this._refresh();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _onSettingChanged(key) {
+        switch (key) {
+        case 'location-name':
+        case 'latitude':
+        case 'longitude':
+            this._resetForLocation();
+            if (this._locationSourceId !== null)
+                GLib.Source.remove(this._locationSourceId);
+            this._locationSourceId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, LOCATION_DEBOUNCE_SECONDS, () => {
+                this._locationSourceId = null;
+                this._refresh();
+                return GLib.SOURCE_REMOVE;
+            });
+            break;
+        case 'refresh-interval':
+            if (this._lastSuccessTime !== null && !this._lastRequestFailed) {
+                const remainingSeconds = this._settings.get_uint('refresh-interval') * 60 - secondsSince(this._lastRequestTime);
+                this._scheduleRefresh(Math.max(0, Math.ceil(remainingSeconds)));
+            }
+            break;
+        case 'temperature-unit':
+            this._onChange();
+            break;
+        }
+    }
+
+    _resetForLocation() {
+        this._cancellable.cancel();
+        this._cancellable = new Gio.Cancellable();
+
+        this._forecast = null;
+        this._lastRequestTime = null;
+        this._lastSuccessTime = null;
+        this._lastRequestFailed = false;
+
+        if (this._refreshSourceId !== null) {
+            GLib.Source.remove(this._refreshSourceId);
+            this._refreshSourceId = null;
+        }
+
+        this._onChange();
+    }
+
+    destroy() {
+        if (this._refreshSourceId !== null) {
+            GLib.Source.remove(this._refreshSourceId);
+            this._refreshSourceId = null;
+        }
+        if (this._locationSourceId !== null) {
+            GLib.Source.remove(this._locationSourceId);
+            this._locationSourceId = null;
+        }
+
+        this._settings.disconnect(this._settingsChangedId);
+        this._settingsChangedId = null;
+
+        this._cancellable.cancel();
+        this._cancellable = null;
+        this._client.destroy();
+        this._client = null;
+
+        this._settings = null;
+        this._onChange = null;
+        this._forecast = null;
+    }
+}

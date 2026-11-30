@@ -2,70 +2,85 @@
 // Do NOT upload to extensions.gnome.org (EGO) unless you understand JavaScript
 // and can maintain this code.
 
-import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
-import Gio from 'gi://Gio';
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
 
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
-import {OpenMeteoClient} from '../lib/api.js';
 import {formatTemperature} from '../lib/units.js';
 import {weatherIconName} from '../lib/weatherCodes.js';
+import {ForecastController} from './forecastController.js';
+import {PopupMainView} from './popupMainView.js';
+
+const STALE_OPACITY = 128;
+const NORMAL_OPACITY = 255;
 
 export const SkyletIndicator = GObject.registerClass(
 class SkyletIndicator extends PanelMenu.Button {
     constructor(settings, versionName) {
         super(0.0, 'Skylet');
 
-        this._settings = settings;
+        this._icon = new St.Icon({style_class: 'system-status-icon'});
+        this._label = new St.Label({y_align: Clutter.ActorAlign.CENTER});
 
-        this._icon = new St.Icon({
-            icon_name: 'weather-overcast-symbolic',
-            style_class: 'system-status-icon',
+        this._box = new St.BoxLayout({style_class: 'panel-status-menu-box'});
+        this._box.add_child(this._icon);
+        this._box.add_child(this._label);
+        this.add_child(this._box);
+
+        this._view = new PopupMainView(() => this._controller.refresh());
+        const viewItem = new PopupMenu.PopupBaseMenuItem({activate: false, hover: false, can_focus: false});
+        viewItem.track_hover = false;
+        viewItem.add_child(this._view);
+        this.menu.addMenuItem(viewItem);
+
+        this._menuOpenChangedId = this.menu.connect('open-state-changed', (_menu, isOpen) => {
+            if (!isOpen)
+                return;
+            this._controller.popupOpened();
+            this._updateDisplay();
         });
-        this._label = new St.Label({
-            text: '--',
-            y_align: Clutter.ActorAlign.CENTER,
-        });
 
-        const box = new St.BoxLayout({style_class: 'panel-status-menu-box'});
-        box.add_child(this._icon);
-        box.add_child(this._label);
-        this.add_child(box);
-
-        this._client = new OpenMeteoClient(versionName);
-        this._cancellable = new Gio.Cancellable();
-
-        if (this._settings.get_string('location-name') !== '')
-            this._loadForecast();
+        this._controller = new ForecastController(settings, versionName, () => this._updateDisplay());
+        this._updateDisplay();
     }
 
-    async _loadForecast() {
-        let forecast;
-        try {
-            forecast = await this._client.fetchForecast(
-                this._settings.get_double('latitude'),
-                this._settings.get_double('longitude'),
-                this._cancellable);
-        } catch (error) {
-            if (error instanceof GLib.Error && error.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
-                return;
-            console.warn(`Skylet: forecast request failed: ${error.message}`);
-            return;
+    _updateDisplay() {
+        const state = this._controller.getState();
+
+        if (state.forecast === null) {
+            this._label.text = '--';
+            this._icon.icon_name = 'weather-overcast-symbolic';
+        } else {
+            const current = state.forecast.current;
+            this._label.text = formatTemperature(current.temperature_2m, state.temperatureUnit);
+            this._icon.icon_name = weatherIconName(current.weather_code, current.is_day === 1);
         }
 
-        const current = forecast.current;
-        this._label.text = formatTemperature(current.temperature_2m, this._settings.get_string('temperature-unit'));
-        this._icon.icon_name = weatherIconName(current.weather_code, current.is_day === 1);
+        this._box.opacity = state.stale ? STALE_OPACITY : NORMAL_OPACITY;
+
+        this._view.update({
+            locationName: state.locationName,
+            ageMinutes: state.ageMinutes,
+            canRefresh: state.canRefresh,
+            showRetry: state.showRetry,
+        });
     }
 
     destroy() {
-        this._cancellable.cancel();
-        this._cancellable = null;
-        this._client.destroy();
-        this._client = null;
+        this.menu.disconnect(this._menuOpenChangedId);
+        this._menuOpenChangedId = null;
+
+        this._controller.destroy();
+        this._controller = null;
+
+        this._view = null;
+        this._box = null;
+        this._icon = null;
+        this._label = null;
+
         super.destroy();
     }
 });
