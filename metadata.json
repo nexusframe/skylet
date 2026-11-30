@@ -1,0 +1,10 @@
+{
+  "uuid": "skylet@nexusframe.github.io",
+  "name": "Skylet: Weather, Air Quality & Moon",
+  "description": "Weather in your top bar: hourly and 7-day forecast, comparison with yesterday (\"3° warmer than yesterday\"), air quality (European AQI), moon phase. Powered by Open-Meteo, no API key needed.",
+  "shell-version": ["46"],
+  "url": "https://github.com/nexusframe/skylet",
+  "settings-schema": "org.gnome.shell.extensions.skylet",
+  "gettext-domain": "skylet@nexusframe.github.io",
+  "version-name": "0.1"
+}

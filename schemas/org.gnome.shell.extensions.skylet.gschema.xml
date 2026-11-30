@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.skylet" path="/org/gnome/shell/extensions/skylet/">
+
+    <key name="location-name" type="s">
+      <default>''</default>
+      <summary>Location name; empty means no location</summary>
+    </key>
+    <key name="location-admin1" type="s">
+      <default>''</default>
+      <summary>Location region (admin1)</summary>
+    </key>
+    <key name="location-country" type="s">
+      <default>''</default>
+      <summary>Location country</summary>
+    </key>
+    <key name="latitude" type="d">
+      <range min="-90" max="90"/>
+      <default>0</default>
+      <summary>Location latitude</summary>
+    </key>
+    <key name="longitude" type="d">
+      <range min="-180" max="180"/>
+      <default>0</default>
+      <summary>Location longitude</summary>
+    </key>
+
+    <key name="temperature-unit" type="s">
+      <choices>
+        <choice value="celsius"/>
+        <choice value="fahrenheit"/>
+      </choices>
+      <default>'celsius'</default>
+      <summary>Temperature unit</summary>
+    </key>
+    <key name="wind-unit" type="s">
+      <choices>
+        <choice value="kmh"/>
+        <choice value="ms"/>
+        <choice value="mph"/>
+        <choice value="kn"/>
+      </choices>
+      <default>'kmh'</default>
+      <summary>Wind speed unit</summary>
+    </key>
+    <key name="precipitation-unit" type="s">
+      <choices>
+        <choice value="mm"/>
+        <choice value="inch"/>
+      </choices>
+      <default>'mm'</default>
+      <summary>Precipitation unit</summary>
+    </key>
+
+    <key name="refresh-interval" type="u">
+      <range min="15" max="60"/>
+      <default>30</default>
+      <summary>Refresh interval in minutes (15, 30 or 60)</summary>
+    </key>
+
+    <key name="compare-enabled" type="b">
+      <default>true</default>
+      <summary>Show the comparison with yesterday</summary>
+    </key>
+    <key name="compare-metric" type="s">
+      <choices>
+        <choice value="apparent"/>
+        <choice value="actual"/>
+      </choices>
+      <default>'apparent'</default>
+      <summary>Compare feels-like or actual temperature</summary>
+    </key>
+    <key name="compare-threshold" type="d">
+      <range min="1" max="10"/>
+      <default>2.0</default>
+      <summary>Ignore temperature changes under this value in °C</summary>
+    </key>
+
+    <key name="aqi-dot-threshold" type="u">
+      <range min="20" max="100"/>
+      <default>60</default>
+      <summary>European AQI value that shows the air-quality dot</summary>
+    </key>
+    <key name="panel-dot-rain" type="b">
+      <default>true</default>
+      <summary>Show the rain dot in the panel</summary>
+    </key>
+    <key name="panel-dot-aqi" type="b">
+      <default>true</default>
+      <summary>Show the air-quality dot in the panel</summary>
+    </key>
+    <key name="panel-moon-icon" type="b">
+      <default>true</default>
+      <summary>Show the moon phase as the panel icon on clear nights</summary>
+    </key>
+
+  </schema>
+</schemalist>
