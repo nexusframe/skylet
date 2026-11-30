@@ -27,7 +27,7 @@ Description for extensions.gnome.org:
 Donations: `metadata.json` field `"donations": {"buymeacoffee": "<handle>", "kofi": "<handle>"}`. Each value is a handle, not a URL. Fill in the handles in milestone 4. Do not add the `donations` key before milestone 4. Reason: EGO requires that `donations` is dropped when it has no keys. No paid features. Open-Meteo terms allow voluntary donations on the free tier.
 
 `metadata.json` also declares `uuid`, `name`, `description`, `shell-version`, `url`, `settings-schema`, `gettext-domain` and `version-name` (e.g. `"1.0"`). Do not add `version`. Reason: EGO sets it.
-`version-name` is the only source of the version. The User-Agent (§3) and the About page read it with `this.metadata['version-name']`. Reason: `version` exists only after installation from EGO. Check on first run that GNOME 46 accepts the key without a log warning (documented, not tested).
+`version-name` is the only source of the version. The User-Agent (§3) and the About page read it with `this.metadata['version-name']`. Reason: `version` exists only after installation from EGO. GNOME 46 accepts the key without a log warning (tested on 2026-11-30 in a nested and a real session).
 
 ---
 
@@ -139,7 +139,7 @@ daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,
 minutely_15=precipitation
 forecast_minutely_15=5
 ```
-`forecast_minutely_15=5` covers 75 min: the longest refresh (60 min) plus the current slot. Reason: the rain dot (§2.1) re-checks from memory between refreshes. Value 5 is not tested; the 2026-11-27 test used 2.
+`forecast_minutely_15=5` covers 75 min: the longest refresh (60 min) plus the current slot. Reason: the rain dot (§2.1) re-checks from memory between refreshes. Value 5 returns 5 slots (tested on 2026-11-30).
 
 Notes (tested with real requests on 2026-11-27):
 - All variable names above are accepted by the API, including `moonrise` and `moonset`.
