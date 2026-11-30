@@ -30,6 +30,9 @@ export class ForecastController {
 
         this._settingsChangedId = this._settings.connect('changed', (_settings, key) => this._onSettingChanged(key));
 
+        this._networkMonitor = Gio.NetworkMonitor.get_default();
+        this._connectivityChangedId = this._networkMonitor.connect('notify::connectivity', () => this._onConnectivityChanged());
+
         this._client = new OpenMeteoClient(versionName);
         this._cancellable = new Gio.Cancellable();
 
@@ -40,7 +43,6 @@ export class ForecastController {
         const hasLocation = this._hasLocation();
         const ageSeconds = this._lastSuccessTime === null ? null : secondsSince(this._lastSuccessTime);
         const stale = ageSeconds !== null && ageSeconds > STALE_SECONDS;
-        const gapPassed = this._lastRequestTime === null || secondsSince(this._lastRequestTime) >= MIN_REQUEST_GAP_SECONDS;
 
         return {
             locationName: this._settings.get_string('location-name'),
@@ -48,13 +50,8 @@ export class ForecastController {
             forecast: this._forecast,
             ageMinutes: ageSeconds === null ? null : Math.floor(ageSeconds / 60),
             stale,
-            canRefresh: hasLocation && gapPassed,
-            showRetry: hasLocation && (this._lastRequestFailed || stale),
+            showUpdateError: hasLocation && (this._lastRequestFailed || stale),
         };
-    }
-
-    refresh() {
-        this._refresh();
     }
 
     popupOpened() {
@@ -152,6 +149,15 @@ export class ForecastController {
         }
     }
 
+    _onConnectivityChanged() {
+        if (!this._lastRequestFailed || this._networkMonitor.connectivity !== Gio.NetworkConnectivity.FULL)
+            return;
+
+        this._cancellable.cancel();
+        this._cancellable = new Gio.Cancellable();
+        this._loadForecast();
+    }
+
     _resetForLocation() {
         this._cancellable.cancel();
         this._cancellable = new Gio.Cancellable();
@@ -181,6 +187,9 @@ export class ForecastController {
 
         this._settings.disconnect(this._settingsChangedId);
         this._settingsChangedId = null;
+        this._networkMonitor.disconnect(this._connectivityChangedId);
+        this._connectivityChangedId = null;
+        this._networkMonitor = null;
 
         this._cancellable.cancel();
         this._cancellable = null;

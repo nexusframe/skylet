@@ -30,7 +30,7 @@ class SkyletIndicator extends PanelMenu.Button {
         this._box.add_child(this._label);
         this.add_child(this._box);
 
-        this._view = new PopupMainView(() => this._controller.refresh());
+        this._view = new PopupMainView();
         const viewItem = new PopupMenu.PopupBaseMenuItem({activate: false, hover: false, can_focus: false});
         viewItem.track_hover = false;
         viewItem.add_child(this._view);
@@ -64,8 +64,7 @@ class SkyletIndicator extends PanelMenu.Button {
         this._view.update({
             locationName: state.locationName,
             ageMinutes: state.ageMinutes,
-            canRefresh: state.canRefresh,
-            showRetry: state.showRetry,
+            showUpdateError: state.showUpdateError,
         });
     }
 

@@ -57,9 +57,9 @@ Shown inside the popup instead of the normal content.
 ### 2.3 Popup (main view)
 Sections have a fixed order. Width is fixed at ~420 px.
 
-1. **Header**: location name, "Updated N min ago", Refresh button, Preferences button (opens prefs with `Extension.openPreferences()`).
-   - The Refresh button is inactive (`reactive: false`, dimmed) for 10 min after the last request. The "Updated N min ago" line tells why. Reason: the 10-min request limit (§3.6) applies to every request.
-   - The Retry button in "Couldn't update · Retry" (§3.6) follows the same rule.
+1. **Header**: location name, "Updated N min ago", Preferences button (opens prefs with `Extension.openPreferences()`).
+   - No Refresh button and no Retry button. Reason: opening the popup refreshes data older than 10 min (§3), and the 10-min request limit (§3.6) keeps such a button inactive at almost every popup open (found in the acceptance check on 2026-11-30).
+   - After a failed request, the header shows "Couldn't update" (§3.6). Retries run on their own every 10 min.
 2. **Current conditions**: large icon, temperature, condition text, "Feels like X° · H Y° L Z°", then 3 fixed **quick-fact chips**: wind (`14 km/h SW`), UV index (`UV 1`), pressure trend (rules in §2.5): "Pressure ↓" for Falling and Falling fast, "Pressure ↑" for Rising and Rising fast, "Pressure steady" without an arrow.
    - Under it, a one-line rain hint: "Rain likely 18:00–20:00". Rule: take the remaining hours of today with `precipitation_probability` ≥ 50 %. Merge consecutive hours into one window. Show the first window only. No such hour: no line.
 3. **Compare with yesterday**: one line, e.g. "**3° warmer than yesterday** · calmer wind". Rules in §4. Hidden when `compare-enabled` is off.
@@ -196,13 +196,14 @@ One state at a time:
 |---|---|---|
 | `none` | No data in memory and no valid cache | First run if no location, else "Loading…" |
 | `fresh` | Last request succeeded, data ≤ 60 min old | Normal |
-| `retrying` | Last request failed, data ≤ 60 min old | Normal + "Couldn't update · Retry" |
-| `stale` | Data > 60 min old | Reduced opacity in panel + "Updated N h ago" + "Couldn't update · Retry" |
+| `retrying` | Last request failed, data ≤ 60 min old | Normal + "Couldn't update" |
+| `stale` | Data > 60 min old | Reduced opacity in panel + "Updated N h ago" + "Couldn't update" |
 
 - The state depends on the forecast request only. If the air-quality request fails, the Air quality card shows "Air data unavailable" and the AQI dot is hidden. Old air data is not kept. Reason: one state and one timer; weather stays usable.
 - After a failed request, retry every 10 min until a request succeeds. A retry sends both requests together.
 - Never send requests more often than every 10 min. Reason: Open-Meteo free-tier limits (10,000 calls/day; Skylet uses about 96).
 - Exception: a location change sends the requests at once. First call `cancel()` on the running request and clear the data of the old location. Reason: old data under a new name is wrong, and location changes are rare.
+- Exception: when the last request failed and `Gio.NetworkMonitor` `connectivity` changes to `FULL`, cancel the running request and send the requests at once. Reason: the network often comes up after the shell starts; a request that failed at the network level did not reach the server (tested on 2026-11-30: the first request after `FULL` reached the server). Do not use the `network-changed` signal. Reason: it fires many times per network change and once reported `FULL` while requests still failed.
 - Cache (milestone 4): save the last successful responses to a JSON file in `GLib.get_user_cache_dir()/skylet/`. Write it async. Store latitude and longitude in the file. On start, ignore the cache if its location differs from the settings or it is older than 24 h. A valid cache starts in state `stale` until the first request succeeds.
 
 ---
