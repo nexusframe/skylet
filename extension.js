@@ -9,12 +9,14 @@ import {SkyletIndicator} from './ui/indicator.js';
 
 export default class SkyletExtension extends Extension {
     enable() {
-        this._indicator = new SkyletIndicator();
+        this._settings = this.getSettings();
+        this._indicator = new SkyletIndicator(this._settings, this.metadata['version-name']);
         Main.panel.addToStatusArea(this.uuid, this._indicator, 0, 'right');
     }
 
     disable() {
         this._indicator.destroy();
         this._indicator = null;
+        this._settings = null;
     }
 }
