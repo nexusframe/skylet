@@ -19,7 +19,7 @@ const NORMAL_OPACITY = 255;
 
 export const SkyletIndicator = GObject.registerClass(
 class SkyletIndicator extends PanelMenu.Button {
-    constructor(settings, versionName) {
+    constructor(settings, versionName, openPreferences) {
         super(0.0, 'Skylet');
 
         this._icon = new St.Icon({style_class: 'system-status-icon'});
@@ -30,7 +30,10 @@ class SkyletIndicator extends PanelMenu.Button {
         this._box.add_child(this._label);
         this.add_child(this._box);
 
-        this._view = new PopupMainView();
+        this._view = new PopupMainView(() => {
+            this.menu.close();
+            openPreferences();
+        });
         const viewItem = new PopupMenu.PopupBaseMenuItem({activate: false, hover: false, can_focus: false});
         viewItem.track_hover = false;
         viewItem.add_child(this._view);

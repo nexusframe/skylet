@@ -2,6 +2,7 @@
 // Do NOT upload to extensions.gnome.org (EGO) unless you understand JavaScript
 // and can maintain this code.
 
+import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
@@ -21,16 +22,31 @@ function formatAge(ageMinutes) {
 
 export const PopupMainView = GObject.registerClass(
 class PopupMainView extends St.BoxLayout {
-    constructor() {
+    constructor(onOpenPreferences) {
         super({vertical: true, style_class: 'skylet-popup'});
 
         this._locationLabel = new St.Label({style_class: 'skylet-location'});
         this._ageLabel = new St.Label({style_class: 'skylet-subtitle'});
         this._updateErrorLabel = new St.Label({style_class: 'skylet-subtitle', text: _("Couldn't update")});
 
-        this.add_child(this._locationLabel);
-        this.add_child(this._ageLabel);
-        this.add_child(this._updateErrorLabel);
+        const headerText = new St.BoxLayout({vertical: true, x_expand: true});
+        headerText.add_child(this._locationLabel);
+        headerText.add_child(this._ageLabel);
+        headerText.add_child(this._updateErrorLabel);
+
+        const preferencesButton = new St.Button({
+            style_class: 'icon-button',
+            icon_name: 'preferences-system-symbolic',
+            accessible_name: _('Preferences'),
+            can_focus: true,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        preferencesButton.connect('clicked', () => onOpenPreferences());
+
+        const header = new St.BoxLayout();
+        header.add_child(headerText);
+        header.add_child(preferencesButton);
+        this.add_child(header);
     }
 
     update({locationName, ageMinutes, showUpdateError}) {
