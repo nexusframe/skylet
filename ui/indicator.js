@@ -68,6 +68,9 @@ class SkyletIndicator extends PanelMenu.Button {
             locationName: state.locationName,
             ageMinutes: state.ageMinutes,
             showUpdateError: state.showUpdateError,
+            forecast: state.forecast,
+            temperatureUnit: state.temperatureUnit,
+            windUnit: state.windUnit,
         });
     }
 

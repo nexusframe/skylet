@@ -9,3 +9,29 @@
 .skylet-subtitle {
     font-size: 0.9em;
 }
+
+.skylet-section {
+    margin-top: 12px;
+    spacing: 6px;
+}
+
+.skylet-current-conditions {
+    spacing: 16px;
+}
+
+.skylet-current-temperature {
+    font-size: 3em;
+    font-weight: 600;
+}
+
+.skylet-chips {
+    margin-top: 6px;
+    spacing: 6px;
+}
+
+.skylet-chip {
+    padding: 4px 8px;
+    border-radius: 999px;
+    background-color: rgba(127, 127, 127, 0.2);
+    font-size: 0.85em;
+}

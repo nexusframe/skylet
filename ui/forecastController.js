@@ -47,6 +47,7 @@ export class ForecastController {
         return {
             locationName: this._settings.get_string('location-name'),
             temperatureUnit: this._settings.get_string('temperature-unit'),
+            windUnit: this._settings.get_string('wind-unit'),
             forecast: this._forecast,
             ageMinutes: ageSeconds === null ? null : Math.floor(ageSeconds / 60),
             stale,
@@ -144,6 +145,7 @@ export class ForecastController {
             }
             break;
         case 'temperature-unit':
+        case 'wind-unit':
             this._onChange();
             break;
         }

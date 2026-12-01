@@ -86,6 +86,7 @@ Back button ("← Today · Wed 25 Nov").
 - Tiles (2 × 3 grid), text and icons only:
   - Wind: speed, compass arrow, "From SW · gusts 24 km/h"
   - Pressure: hPa, trend text: change over 6 h ≤ −3 hPa "Falling", ≤ −6 "Falling fast", ≥ +3 "Rising", ≥ +6 "Rising fast", else "Steady"
+    - Trend source: hourly `pressure_msl` at the Now slot minus the value 6 entries earlier (the past 6 h). Reason: barometric tendency looks back; `past_days=1` gives the data. Index arithmetic is correct here, because hourly entries are one real hour apart, also on DST days.
   - Humidity: %, dew point (from hourly data; `current` has no dew point)
   - UV index: value, level (0–2 Low, 3–5 Moderate, 6–7 High, 8–10 Very high, 11+ Extreme), short advice
   - Visibility: km (from hourly data), mist hint if visibility < 1 km expected later
@@ -116,6 +117,7 @@ Time: all "now" and "today" logic uses the location's local time, not the system
 - `timezone=auto` returns local ISO strings without an offset. Do not parse them with `new Date()`. Reason: GJS reads such a string in the system time zone.
 - The "Now" slot: `current.time` truncated to the hour, found in `hourly.time` (same rule as §4).
 - "Today": the first 10 characters of `current.time` (`YYYY-MM-DD`). Use it for the Today row and the rain hint.
+- Show times in 24 h format, taken from the ISO string (`HH:MM`). Reason: simplest code; no 12 h setting in v1.
 - Compare times as strings. Use `utc_offset_seconds` only where location time must meet the system clock, e.g. to move "Now" forward between refreshes.
 - Data age is the system time now minus the system time of the last successful forecast request. "Updated N min ago" and the 60-min limit in §3.6 use it. Do not use `current.time`. Reason: data age measures elapsed time, so the time zone does not matter.
 
