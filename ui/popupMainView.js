@@ -8,7 +8,7 @@ import St from 'gi://St';
 
 import {gettext as _, ngettext} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {findNowIndex, findRainWindow, nextHours, pressureTrend, todayHighLow} from '../lib/forecast.js';
+import {findNowIndex, findRainWindow, nextHours, pressureTrend, sevenDays, todayHighLow} from '../lib/forecast.js';
 import {formatCompassPoint, formatTemperature, formatWindSpeed} from '../lib/units.js';
 import {weatherDescription, weatherIconName} from '../lib/weatherCodes.js';
 
@@ -16,6 +16,13 @@ const CURRENT_ICON_SIZE = 64;
 const HOUR_ICON_SIZE = 24;
 const HOUR_COLUMN_COUNT = 8;
 const HOUR_BAR_MAX_HEIGHT = 40;
+const DAY_ROW_COUNT = 7;
+const DAY_ICON_SIZE = 24;
+const DAY_BAR_WIDTH = 140;
+const DAY_TRACK_HEIGHT = 6;
+const DAY_DOT_SIZE = 10;
+const DAY_DOT_BORDER = 1;
+const DAY_TRACK_MARGIN = (DAY_DOT_SIZE - DAY_TRACK_HEIGHT) / 2;
 
 function formatAge(ageMinutes) {
     if (ageMinutes === null)
@@ -72,6 +79,7 @@ class PopupMainView extends St.BoxLayout {
 
         this._buildCurrentSection();
         this._buildNextHoursSection();
+        this._buildSevenDaysSection();
     }
 
     _buildCurrentSection() {
@@ -134,6 +142,48 @@ class PopupMainView extends St.BoxLayout {
         this.add_child(this._nextHoursSection);
     }
 
+    _buildSevenDaysSection() {
+        const daysBox = new St.BoxLayout({vertical: true, style_class: 'skylet-days'});
+        const center = Clutter.ActorAlign.CENTER;
+        this._dayRows = [];
+        for (let index = 0; index < DAY_ROW_COUNT; index++) {
+            const row = {
+                box: new St.BoxLayout({style_class: 'skylet-day'}),
+                nameLabel: new St.Label({x_expand: true, y_align: center}),
+                icon: new St.Icon({icon_size: DAY_ICON_SIZE, y_align: center}),
+                chanceLabel: new St.Label({style_class: 'skylet-day-chance', y_align: center}),
+                lowLabel: new St.Label({style_class: 'skylet-day-temperature skylet-day-low', y_align: center}),
+                bar: new St.Widget({
+                    layout_manager: new Clutter.FixedLayout(),
+                    y_align: center,
+                    style: `width: ${DAY_BAR_WIDTH}px; height: ${DAY_DOT_SIZE}px;`,
+                }),
+                track: new St.Widget({style_class: 'skylet-day-track'}),
+                segment: new St.Widget({style_class: 'skylet-day-range'}),
+                dot: new St.Widget({style_class: 'skylet-day-now'}),
+                highLabel: new St.Label({style_class: 'skylet-day-temperature', y_align: center}),
+            };
+            row.track.style = `margin-top: ${DAY_TRACK_MARGIN}px; width: ${DAY_BAR_WIDTH}px; height: ${DAY_TRACK_HEIGHT}px; `
+                + `border-radius: ${DAY_TRACK_HEIGHT / 2}px;`;
+            row.bar.add_child(row.track);
+            row.bar.add_child(row.segment);
+            row.bar.add_child(row.dot);
+            row.box.add_child(row.nameLabel);
+            row.box.add_child(row.icon);
+            row.box.add_child(row.chanceLabel);
+            row.box.add_child(row.lowLabel);
+            row.box.add_child(row.bar);
+            row.box.add_child(row.highLabel);
+            daysBox.add_child(row.box);
+            this._dayRows.push(row);
+        }
+
+        this._sevenDaysSection = new St.BoxLayout({vertical: true, style_class: 'skylet-section'});
+        this._sevenDaysSection.add_child(new St.Label({style_class: 'skylet-subtitle', text: _('7 days')}));
+        this._sevenDaysSection.add_child(daysBox);
+        this.add_child(this._sevenDaysSection);
+    }
+
     update({locationName, ageMinutes, showUpdateError, forecast, temperatureUnit, windUnit}) {
         const hasLocation = locationName !== '';
 
@@ -146,10 +196,12 @@ class PopupMainView extends St.BoxLayout {
 
         this._currentSection.visible = forecast !== null;
         this._nextHoursSection.visible = forecast !== null;
+        this._sevenDaysSection.visible = forecast !== null;
         if (forecast !== null) {
             const nowIndex = findNowIndex(forecast);
             this._updateCurrentSection(forecast, nowIndex, temperatureUnit, windUnit);
             this._updateNextHoursSection(forecast, nowIndex, temperatureUnit);
+            this._updateSevenDaysSection(forecast, temperatureUnit);
         }
     }
 
@@ -200,6 +252,43 @@ class PopupMainView extends St.BoxLayout {
 
             const chance = hour.precipitationProbability;
             column.chanceLabel.text = chance > 0 ? `${Math.round(chance)}%` : '';
+        }
+    }
+
+    _updateSevenDaysSection(forecast, temperatureUnit) {
+        const days = sevenDays(forecast);
+        this._sevenDaysSection.visible = days.length > 0;
+
+        for (const [index, row] of this._dayRows.entries()) {
+            const day = days[index];
+            row.box.visible = day !== undefined;
+            if (day === undefined)
+                continue;
+
+            row.nameLabel.text = day.label ?? _('Today');
+            row.icon.icon_name = weatherIconName(day.weatherCode, true);
+            row.lowLabel.text = formatTemperature(day.low, temperatureUnit);
+            row.highLabel.text = formatTemperature(day.high, temperatureUnit);
+
+            const chance = day.precipitationProbability;
+            row.chanceLabel.text = chance > 0 ? `${Math.round(chance)}%` : '';
+
+            row.segment.visible = day.rangeStart !== null;
+            if (day.rangeStart !== null) {
+                const width = Math.max(Math.round((day.rangeEnd - day.rangeStart) * DAY_BAR_WIDTH), DAY_TRACK_HEIGHT);
+                const left = Math.min(Math.round(day.rangeStart * DAY_BAR_WIDTH), DAY_BAR_WIDTH - width);
+                row.segment.style = `margin-left: ${left}px; margin-top: ${DAY_TRACK_MARGIN}px; width: ${width}px; `
+                    + `height: ${DAY_TRACK_HEIGHT}px; border-radius: ${DAY_TRACK_HEIGHT / 2}px;`;
+            }
+
+            row.dot.visible = day.nowFraction !== null;
+            if (day.nowFraction !== null) {
+                const centered = Math.round(day.nowFraction * DAY_BAR_WIDTH) - DAY_DOT_SIZE / 2;
+                const left = Math.min(Math.max(centered, 0), DAY_BAR_WIDTH - DAY_DOT_SIZE);
+                const innerSize = DAY_DOT_SIZE - 2 * DAY_DOT_BORDER;
+                row.dot.style = `margin-left: ${left}px; width: ${innerSize}px; height: ${innerSize}px; `
+                    + `border-width: ${DAY_DOT_BORDER}px; border-radius: ${DAY_DOT_SIZE / 2}px;`;
+            }
         }
     }
 });

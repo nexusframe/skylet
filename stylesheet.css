@@ -54,3 +54,34 @@
     border-radius: 4px;
     background-color: #78AEED;
 }
+
+.skylet-day {
+    spacing: 8px;
+    padding: 7px 0;
+}
+
+.skylet-day-chance {
+    width: 40px;
+    font-size: 0.85em;
+}
+
+.skylet-day-temperature {
+    width: 36px;
+}
+
+.skylet-day-low {
+    text-align: right;
+}
+
+.skylet-day-track {
+    background-color: rgba(127, 127, 127, 0.3);
+}
+
+.skylet-day-range {
+    background-color: #78AEED;
+}
+
+.skylet-day-now {
+    background-color: #ffffff;
+    border-color: rgba(0, 0, 0, 0.5);
+}
