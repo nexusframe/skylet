@@ -6,11 +6,14 @@ import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 
 import {OpenMeteoClient} from '../lib/api.js';
+import {locationTimeNow, rainStatus} from '../lib/forecast.js';
 
 const MIN_REQUEST_GAP_SECONDS = 600;
 const RETRY_SECONDS = 600;
 const STALE_SECONDS = 3600;
 const LOCATION_DEBOUNCE_SECONDS = 2;
+const DOT_CHECK_MARGIN_SECONDS = 5;
+const QUARTER_HOUR_SECONDS = 900;
 
 function secondsSince(time) {
     return (Date.now() - time) / 1000;
@@ -29,6 +32,7 @@ export class ForecastController {
         this._airRequestFailed = false;
         this._refreshSourceId = null;
         this._locationSourceId = null;
+        this._dotSourceId = null;
 
         this._settingsChangedId = this._settings.connect('changed', (_settings, key) => this._onSettingChanged(key));
 
@@ -39,12 +43,24 @@ export class ForecastController {
         this._cancellable = new Gio.Cancellable();
 
         this._refresh();
+        this._scheduleDotCheck();
     }
 
     getState() {
         const hasLocation = this._hasLocation();
         const ageSeconds = this._lastSuccessTime === null ? null : secondsSince(this._lastSuccessTime);
         const stale = ageSeconds !== null && ageSeconds > STALE_SECONDS;
+
+        const rainReason = this._settings.get_boolean('panel-dot-rain') && this._forecast !== null
+            ? rainStatus(this._forecast, locationTimeNow(this._forecast))
+            : null;
+        const aqiDot = this._settings.get_boolean('panel-dot-aqi') && this._airQuality !== null &&
+            this._airQuality.current.european_aqi >= this._settings.get_uint('aqi-dot-threshold');
+        let panelDot = null;
+        if (rainReason !== null)
+            panelDot = 'rain';
+        else if (aqiDot)
+            panelDot = 'aqi';
 
         return {
             locationName: this._settings.get_string('location-name'),
@@ -58,6 +74,8 @@ export class ForecastController {
             ageMinutes: ageSeconds === null ? null : Math.floor(ageSeconds / 60),
             stale,
             showUpdateError: hasLocation && (this._lastRequestFailed || stale),
+            rainReason,
+            panelDot,
         };
     }
 
@@ -138,6 +156,20 @@ export class ForecastController {
         });
     }
 
+    _scheduleDotCheck() {
+        if (this._dotSourceId !== null)
+            GLib.Source.remove(this._dotSourceId);
+        const now = GLib.DateTime.new_now_utc();
+        const secondsIntoQuarter = (now.get_minute() * 60 + now.get_second()) % QUARTER_HOUR_SECONDS;
+        const seconds = QUARTER_HOUR_SECONDS - secondsIntoQuarter + DOT_CHECK_MARGIN_SECONDS;
+        this._dotSourceId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, seconds, () => {
+            this._dotSourceId = null;
+            this._scheduleDotCheck();
+            this._onChange();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
     _onSettingChanged(key) {
         switch (key) {
         case 'location-name':
@@ -163,6 +195,9 @@ export class ForecastController {
         case 'compare-enabled':
         case 'compare-metric':
         case 'compare-threshold':
+        case 'aqi-dot-threshold':
+        case 'panel-dot-rain':
+        case 'panel-dot-aqi':
             this._onChange();
             break;
         }
@@ -204,6 +239,10 @@ export class ForecastController {
         if (this._locationSourceId !== null) {
             GLib.Source.remove(this._locationSourceId);
             this._locationSourceId = null;
+        }
+        if (this._dotSourceId !== null) {
+            GLib.Source.remove(this._dotSourceId);
+            this._dotSourceId = null;
         }
 
         this._settings.disconnect(this._settingsChangedId);
