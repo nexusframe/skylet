@@ -9,9 +9,13 @@ import Gtk from 'gi://Gtk';
 
 import {gettext as _, ngettext} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {celsiusFromTemperatureDifference, wholeTemperatureDifference} from '../lib/units.js';
+
 const COORDINATE_DIGITS = 4;
 const COORDINATE_STEP = 0.01;
 const REFRESH_INTERVALS = [15, 30, 60];
+const THRESHOLD_MIN_CELSIUS = 1;
+const THRESHOLD_MAX_CELSIUS = 10;
 
 function addComboRow(group, title, labels, values, currentValue, saveValue) {
     const row = new Adw.ComboRow({
@@ -21,10 +25,11 @@ function addComboRow(group, title, labels, values, currentValue, saveValue) {
     });
     row.connect('notify::selected', () => saveValue(values[row.selected]));
     group.add(row);
+    return row;
 }
 
 function addStringComboRow(group, settings, key, title, labels, values) {
-    addComboRow(group, title, labels, values, settings.get_string(key), value => settings.set_string(key, value));
+    return addComboRow(group, title, labels, values, settings.get_string(key), value => settings.set_string(key, value));
 }
 
 function addCoordinateRow(group, settings, key, title, limit) {
@@ -34,6 +39,34 @@ function addCoordinateRow(group, settings, key, title, limit) {
         adjustment: new Gtk.Adjustment({lower: -limit, upper: limit, step_increment: COORDINATE_STEP, page_increment: 1}),
     });
     settings.bind(key, row, 'value', Gio.SettingsBindFlags.DEFAULT);
+    group.add(row);
+}
+
+function addThresholdRow(group, settings) {
+    const row = new Adw.SpinRow({
+        digits: 0,
+        snap_to_ticks: true,
+        adjustment: new Gtk.Adjustment({step_increment: 1, page_increment: 1}),
+    });
+    const displayValue = celsius => wholeTemperatureDifference(celsius, settings.get_string('temperature-unit'));
+
+    const updateFromSettings = () => {
+        const unit = settings.get_string('temperature-unit');
+        row.adjustment.configure(displayValue(settings.get_double('compare-threshold')),
+            displayValue(THRESHOLD_MIN_CELSIUS), displayValue(THRESHOLD_MAX_CELSIUS), 1, 1, 0);
+        row.title = _('Ignore changes under (%s)').format(unit === 'fahrenheit' ? _('°F') : _('°C'));
+    };
+    updateFromSettings();
+
+    row.connect('notify::value', () => {
+        if (row.value === displayValue(settings.get_double('compare-threshold')))
+            return;
+        const celsius = celsiusFromTemperatureDifference(row.value, settings.get_string('temperature-unit'));
+        settings.set_double('compare-threshold', Math.min(THRESHOLD_MAX_CELSIUS, Math.max(THRESHOLD_MIN_CELSIUS, celsius)));
+    });
+    settings.connect('changed::temperature-unit', updateFromSettings);
+
+    settings.bind('compare-enabled', row, 'sensitive', Gio.SettingsBindFlags.GET);
     group.add(row);
 }
 
@@ -72,6 +105,18 @@ class GeneralPage extends Adw.PreferencesPage {
             [_('km/h'), _('m/s'), _('mph'), _('kn')], ['kmh', 'ms', 'mph', 'kn']);
         addStringComboRow(unitsGroup, settings, 'precipitation-unit', _('Precipitation'),
             [_('mm'), _('in')], ['mm', 'inch']);
+
+        const compareGroup = new Adw.PreferencesGroup({title: _('Compare with yesterday')});
+        this.add(compareGroup);
+
+        const compareSwitch = new Adw.SwitchRow({title: _('Show comparison')});
+        settings.bind('compare-enabled', compareSwitch, 'active', Gio.SettingsBindFlags.DEFAULT);
+        compareGroup.add(compareSwitch);
+
+        const metricRow = addStringComboRow(compareGroup, settings, 'compare-metric', _('Compare using'),
+            [_('Feels like'), _('Actual')], ['apparent', 'actual']);
+        settings.bind('compare-enabled', metricRow, 'sensitive', Gio.SettingsBindFlags.GET);
+        addThresholdRow(compareGroup, settings);
 
         const dataGroup = new Adw.PreferencesGroup({title: _('Data')});
         this.add(dataGroup);
