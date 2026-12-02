@@ -118,3 +118,58 @@
 .skylet-compare-main {
     font-weight: bold;
 }
+
+.skylet-cards {
+    spacing: 12px;
+}
+
+.skylet-card {
+    border-radius: 14px;
+    padding: 12px;
+    background-color: rgba(127, 127, 127, 0.12);
+    spacing: 4px;
+}
+
+.skylet-aqi-row {
+    spacing: 8px;
+}
+
+.skylet-aqi-value {
+    font-size: 2em;
+    font-weight: 600;
+}
+
+.skylet-aqi-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 5px;
+}
+
+.skylet-aqi-good {
+    background-color: #2EC27E;
+}
+
+.skylet-aqi-fair {
+    background-color: #A6D94C;
+}
+
+.skylet-aqi-moderate {
+    background-color: #F6D32D;
+}
+
+.skylet-aqi-poor {
+    background-color: #FF7800;
+}
+
+.skylet-aqi-very-poor {
+    background-color: #E01B24;
+}
+
+.skylet-aqi-extremely-poor {
+    background-color: #9141AC;
+}
+
+.skylet-footer {
+    margin-top: 12px;
+    font-size: 0.8em;
+}

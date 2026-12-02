@@ -8,7 +8,8 @@ import St from 'gi://St';
 
 import {gettext as _, ngettext} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {compareWithYesterday} from '../lib/compare.js';
+import {aqiBandName, europeanAqiBand} from '../lib/airQuality.js';
+import {compareAqiWithYesterday, compareWithYesterday} from '../lib/compare.js';
 import {findNowIndex, findRainWindow, nextHours, pressureTrend, sevenDays, todayHighLow} from '../lib/forecast.js';
 import {formatCompassPoint, formatTemperature, formatTemperatureDifference, formatWindSpeed} from '../lib/units.js';
 import {weatherDescription, weatherIconName} from '../lib/weatherCodes.js';
@@ -17,6 +18,7 @@ const CURRENT_ICON_SIZE = 64;
 const HOUR_ICON_SIZE = 24;
 const HOUR_COLUMN_COUNT = 8;
 const HOUR_BAR_MAX_HEIGHT = 40;
+const FOOTER_OPACITY = 180;
 const GHOST_BAR_BORDER = 1;
 const DAY_ROW_COUNT = 7;
 const DAY_ICON_SIZE = 24;
@@ -119,6 +121,8 @@ class PopupMainView extends St.BoxLayout {
         this._buildCompareSection();
         this._buildNextHoursSection();
         this._buildSevenDaysSection();
+        this._buildCardsSection();
+        this._buildFooter();
     }
 
     _buildCurrentSection() {
@@ -244,7 +248,37 @@ class PopupMainView extends St.BoxLayout {
         this.add_child(this._sevenDaysSection);
     }
 
-    update({locationName, ageMinutes, showUpdateError, forecast, temperatureUnit, windUnit, compareEnabled, compareMetric, compareThreshold}) {
+    _buildCardsSection() {
+        const center = Clutter.ActorAlign.CENTER;
+        this._aqiBandClass = null;
+        this._aqiValueLabel = new St.Label({style_class: 'skylet-aqi-value', y_align: center});
+        this._aqiDot = new St.Widget({style_class: 'skylet-aqi-dot', y_align: center});
+        this._aqiLevelLabel = new St.Label({y_align: center});
+        this._aqiCompareLabel = new St.Label({style_class: 'skylet-subtitle'});
+        this._aqiUnavailableLabel = new St.Label({text: _('Air data unavailable')});
+
+        this._aqiRow = new St.BoxLayout({style_class: 'skylet-aqi-row'});
+        this._aqiRow.add_child(this._aqiValueLabel);
+        this._aqiRow.add_child(this._aqiDot);
+        this._aqiRow.add_child(this._aqiLevelLabel);
+
+        const airCard = new St.BoxLayout({vertical: true, x_expand: true, style_class: 'skylet-card'});
+        airCard.add_child(new St.Label({style_class: 'skylet-subtitle', text: _('Air quality')}));
+        airCard.add_child(this._aqiRow);
+        airCard.add_child(this._aqiCompareLabel);
+        airCard.add_child(this._aqiUnavailableLabel);
+
+        this._cardsSection = new St.BoxLayout({style_class: 'skylet-section skylet-cards'});
+        this._cardsSection.add_child(airCard);
+        this.add_child(this._cardsSection);
+    }
+
+    _buildFooter() {
+        this._footerLabel = new St.Label({style_class: 'skylet-footer', text: _('Weather and air data: Open-Meteo · CAMS'), opacity: FOOTER_OPACITY});
+        this.add_child(this._footerLabel);
+    }
+
+    update({locationName, ageMinutes, showUpdateError, forecast, airQuality, temperatureUnit, windUnit, compareEnabled, compareMetric, compareThreshold}) {
         const hasLocation = locationName !== '';
 
         this._locationLabel.text = hasLocation ? locationName : _('No location set');
@@ -258,12 +292,41 @@ class PopupMainView extends St.BoxLayout {
         this._compareSection.visible = false;
         this._nextHoursSection.visible = forecast !== null;
         this._sevenDaysSection.visible = forecast !== null;
+        this._cardsSection.visible = forecast !== null;
+        this._footerLabel.visible = forecast !== null;
         if (forecast !== null) {
             const nowIndex = findNowIndex(forecast);
             this._updateCurrentSection(forecast, nowIndex, temperatureUnit, windUnit);
             this._updateCompareSection(forecast, nowIndex, temperatureUnit, compareEnabled, compareMetric, compareThreshold);
             this._updateNextHoursSection(forecast, nowIndex, temperatureUnit, compareEnabled);
             this._updateSevenDaysSection(forecast, temperatureUnit);
+            this._updateAirCard(airQuality);
+        }
+    }
+
+    _updateAirCard(airQuality) {
+        const rawAqi = airQuality === null ? NaN : airQuality.current.european_aqi;
+        const aqi = Number.isFinite(rawAqi) ? Math.round(rawAqi) : NaN;
+        const band = europeanAqiBand(aqi);
+        const available = band !== null;
+
+        this._aqiRow.visible = available;
+        this._aqiUnavailableLabel.visible = !available;
+        const comparison = available ? compareAqiWithYesterday(airQuality) : null;
+        this._aqiCompareLabel.visible = comparison !== null;
+        if (!available)
+            return;
+
+        this._aqiValueLabel.text = String(aqi);
+        this._aqiLevelLabel.text = aqiBandName(band, _);
+        if (this._aqiBandClass !== null)
+            this._aqiDot.remove_style_class_name(this._aqiBandClass);
+        this._aqiBandClass = `skylet-aqi-${band}`;
+        this._aqiDot.add_style_class_name(this._aqiBandClass);
+
+        if (comparison !== null) {
+            const text = comparison.direction === 'better' ? _('Better than yesterday (%d)') : _('Worse than yesterday (%d)');
+            this._aqiCompareLabel.text = text.format(comparison.yesterdayAqi);
         }
     }
 
