@@ -15,7 +15,7 @@ import {weatherDescription, weatherIconName} from '../lib/weatherCodes.js';
 const CURRENT_ICON_SIZE = 64;
 const HOUR_ICON_SIZE = 24;
 const HOUR_COLUMN_COUNT = 8;
-const HOUR_BAR_AREA_HEIGHT = 40;
+const HOUR_BAR_MAX_HEIGHT = 40;
 
 function formatAge(ageMinutes) {
     if (ageMinutes === null)
@@ -116,19 +116,13 @@ class PopupMainView extends St.BoxLayout {
                 timeLabel: new St.Label({style_class: 'skylet-hour-time', x_align: Clutter.ActorAlign.CENTER}),
                 icon: new St.Icon({icon_size: HOUR_ICON_SIZE, x_align: Clutter.ActorAlign.CENTER}),
                 temperatureLabel: new St.Label({x_align: Clutter.ActorAlign.CENTER}),
-                bar: new St.Widget({style_class: 'skylet-hour-bar', x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.END}),
+                bar: new St.Widget({style_class: 'skylet-hour-bar', x_align: Clutter.ActorAlign.CENTER}),
                 chanceLabel: new St.Label({style_class: 'skylet-hour-chance', x_align: Clutter.ActorAlign.CENTER}),
             };
-            const barArea = new St.Bin({
-                style_class: 'skylet-hour-bar-area',
-                style: `height: ${HOUR_BAR_AREA_HEIGHT}px;`,
-                child: column.bar,
-            });
-
             column.box.add_child(column.timeLabel);
             column.box.add_child(column.icon);
             column.box.add_child(column.temperatureLabel);
-            column.box.add_child(barArea);
+            column.box.add_child(column.bar);
             column.box.add_child(column.chanceLabel);
             columnsBox.add_child(column.box);
             this._hourColumns.push(column);
@@ -201,9 +195,8 @@ class PopupMainView extends St.BoxLayout {
             column.icon.icon_name = weatherIconName(hour.weatherCode, hour.isDay);
             column.temperatureLabel.text = formatTemperature(hour.temperature, temperatureUnit);
 
-            column.bar.visible = hour.barFraction !== null;
-            if (hour.barFraction !== null)
-                column.bar.style = `height: ${Math.round(HOUR_BAR_AREA_HEIGHT * hour.barFraction)}px;`;
+            const barHeight = Math.round(HOUR_BAR_MAX_HEIGHT * (hour.barFraction ?? 0));
+            column.bar.style = `margin-top: ${HOUR_BAR_MAX_HEIGHT - barHeight}px; height: ${barHeight}px;`;
 
             const chance = hour.precipitationProbability;
             column.chanceLabel.text = chance > 0 ? `${Math.round(chance)}%` : '';
