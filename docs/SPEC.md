@@ -111,7 +111,7 @@ Pages:
 
 All requests async with `Soup.Session` (libsoup 3) and a `Gio.Cancellable`. Set a `User-Agent` like `Skylet/<version-name> (+https://github.com/nexusframe/skylet)`. Do not log coordinates. One forecast call and one air-quality call per refresh. Default refresh 30 min; also refresh when the popup opens and data is older than 10 min.
 
-Units: always request metric units (Open-Meteo defaults: °C, km/h, mm). Do all logic and thresholds in these base units. Convert to the user's units only for display, in `lib/units.js`. Reason: one set of thresholds, and a unit change applies at once without a new request.
+Units: always request metric units (Open-Meteo defaults: °C, km/h, mm). Do all logic and thresholds in these base units. Convert to the user's units only for display, in `lib/units.js`. Exception: the compare threshold test (§4) runs on the displayed whole number. Reason: one set of thresholds, and a unit change applies at once without a new request.
 
 Time: all "now" and "today" logic uses the location's local time, not the system time. Reason: the location can be in a different time zone than the system.
 - `timezone=auto` returns local ISO strings without an offset. Do not parse them with `new Date()`. Reason: GJS reads such a string in the system time zone.
@@ -216,11 +216,12 @@ One state at a time:
 - Find the current slot: take `current.time`, truncate it to the hour, and find that string in `hourly.time`.
 - Find yesterday's slot: take the current slot's local date and time, subtract one calendar day, and find that string in `hourly.time`. Do not use `index − 24`. Reason: a DST day has 23 or 25 hours. No match: skip the comparison.
 - Metric: `apparent_temperature` by default, `temperature_2m` if `compare-metric = actual`.
-- Δ = today − yesterday in °C, rounded to whole degrees. Convert N to the user's unit only for display.
+- Δ = today − yesterday in °C, rounded to whole degrees. Convert Δ to the user's unit for display and for the threshold test (below).
   - A temperature difference converts to °F as Δ × 1.8, without + 32. `lib/units.js` has a separate function for differences. Reason: the absolute formula gives a wrong difference. The prefs threshold N (§2.6) uses the same function.
-  - |Δ| < `compare-threshold` (°C, default 2): hide the line (or "About the same as yesterday" when it is the only comparison).
-  - `compare-threshold` ≤ |Δ| < 6 °C: "N° warmer/colder than yesterday".
-  - |Δ| ≥ 6 °C: "Much warmer/colder than yesterday (N°)".
+  - Do the threshold test in the user's unit: N = round(|Δ| × factor), with factor 1 for °C and 1.8 for °F; the threshold is round(`compare-threshold` × factor). Reason: the line must never hide a change that it would show as the threshold value or more (owner decision 2026-12-02).
+  - N < threshold (`compare-threshold` is stored in °C, default 2): hide the line (or "About the same as yesterday" when it is the only comparison).
+  - N ≥ threshold and |Δ| < 6 °C: "N° warmer/colder than yesterday".
+  - |Δ| ≥ 6 °C (this test stays in °C): "Much warmer/colder than yesterday (N°)".
 - Secondary phrase (pick the strongest one, max one):
   - Wind (km/h): skip if yesterday < 3 km/h. Reason: avoid division by zero. Ratio ≥ 1.3 → "windier"; ≤ 0.7 → "calmer wind".
   - Rain today vs yesterday's total (`precipitation_sum`, mm). "Some" means ≥ 1 mm. None → some: "rain today"; some → none: "dry today".
