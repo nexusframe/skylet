@@ -173,3 +173,43 @@
     margin-top: 12px;
     font-size: 0.8em;
 }
+
+.skylet-back-button {
+    padding: 4px 8px 4px 0;
+    spacing: 4px;
+}
+
+.skylet-aqi-marker {
+    background-color: #ffffff;
+    border-color: rgba(0, 0, 0, 0.5);
+}
+
+.skylet-air-hours {
+    spacing: 2px;
+}
+
+.skylet-air-hour {
+    spacing: 2px;
+}
+
+.skylet-air-hour-bar {
+    width: 8px;
+    border-radius: 4px;
+}
+
+.skylet-pollutant {
+    spacing: 8px;
+    padding: 7px 0;
+}
+
+.skylet-pollutant-name {
+    width: 60px;
+}
+
+.skylet-pollutant-value {
+    width: 90px;
+}
+
+.skylet-card-button:hover {
+    background-color: rgba(127, 127, 127, 0.2);
+}
