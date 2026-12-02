@@ -35,3 +35,26 @@
     background-color: rgba(127, 127, 127, 0.2);
     font-size: 0.85em;
 }
+
+.skylet-hours {
+    spacing: 2px;
+}
+
+.skylet-hour {
+    spacing: 2px;
+}
+
+.skylet-hour-time,
+.skylet-hour-chance {
+    font-size: 0.85em;
+}
+
+.skylet-hour-bar-area {
+    margin-top: 2px;
+}
+
+.skylet-hour-bar {
+    width: 8px;
+    border-radius: 4px;
+    background-color: #78AEED;
+}

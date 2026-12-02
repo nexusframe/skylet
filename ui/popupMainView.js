@@ -8,11 +8,14 @@ import St from 'gi://St';
 
 import {gettext as _, ngettext} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {findNowIndex, findRainWindow, pressureTrend, todayHighLow} from '../lib/forecast.js';
+import {findNowIndex, findRainWindow, nextHours, pressureTrend, todayHighLow} from '../lib/forecast.js';
 import {formatCompassPoint, formatTemperature, formatWindSpeed} from '../lib/units.js';
 import {weatherDescription, weatherIconName} from '../lib/weatherCodes.js';
 
 const CURRENT_ICON_SIZE = 64;
+const HOUR_ICON_SIZE = 24;
+const HOUR_COLUMN_COUNT = 8;
+const HOUR_BAR_AREA_HEIGHT = 40;
 
 function formatAge(ageMinutes) {
     if (ageMinutes === null)
@@ -68,6 +71,7 @@ class PopupMainView extends St.BoxLayout {
         this.add_child(header);
 
         this._buildCurrentSection();
+        this._buildNextHoursSection();
     }
 
     _buildCurrentSection() {
@@ -103,6 +107,39 @@ class PopupMainView extends St.BoxLayout {
         this.add_child(this._currentSection);
     }
 
+    _buildNextHoursSection() {
+        const columnsBox = new St.BoxLayout({style_class: 'skylet-hours'});
+        this._hourColumns = [];
+        for (let index = 0; index < HOUR_COLUMN_COUNT; index++) {
+            const column = {
+                box: new St.BoxLayout({vertical: true, x_expand: true, style_class: 'skylet-hour'}),
+                timeLabel: new St.Label({style_class: 'skylet-hour-time', x_align: Clutter.ActorAlign.CENTER}),
+                icon: new St.Icon({icon_size: HOUR_ICON_SIZE, x_align: Clutter.ActorAlign.CENTER}),
+                temperatureLabel: new St.Label({x_align: Clutter.ActorAlign.CENTER}),
+                bar: new St.Widget({style_class: 'skylet-hour-bar', x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.END}),
+                chanceLabel: new St.Label({style_class: 'skylet-hour-chance', x_align: Clutter.ActorAlign.CENTER}),
+            };
+            const barArea = new St.Bin({
+                style_class: 'skylet-hour-bar-area',
+                style: `height: ${HOUR_BAR_AREA_HEIGHT}px;`,
+                child: column.bar,
+            });
+
+            column.box.add_child(column.timeLabel);
+            column.box.add_child(column.icon);
+            column.box.add_child(column.temperatureLabel);
+            column.box.add_child(barArea);
+            column.box.add_child(column.chanceLabel);
+            columnsBox.add_child(column.box);
+            this._hourColumns.push(column);
+        }
+
+        this._nextHoursSection = new St.BoxLayout({vertical: true, style_class: 'skylet-section'});
+        this._nextHoursSection.add_child(new St.Label({style_class: 'skylet-subtitle', text: _('Next hours')}));
+        this._nextHoursSection.add_child(columnsBox);
+        this.add_child(this._nextHoursSection);
+    }
+
     update({locationName, ageMinutes, showUpdateError, forecast, temperatureUnit, windUnit}) {
         const hasLocation = locationName !== '';
 
@@ -114,13 +151,16 @@ class PopupMainView extends St.BoxLayout {
         this._updateErrorLabel.visible = hasLocation && showUpdateError;
 
         this._currentSection.visible = forecast !== null;
-        if (forecast !== null)
-            this._updateCurrentSection(forecast, temperatureUnit, windUnit);
+        this._nextHoursSection.visible = forecast !== null;
+        if (forecast !== null) {
+            const nowIndex = findNowIndex(forecast);
+            this._updateCurrentSection(forecast, nowIndex, temperatureUnit, windUnit);
+            this._updateNextHoursSection(forecast, nowIndex, temperatureUnit);
+        }
     }
 
-    _updateCurrentSection(forecast, temperatureUnit, windUnit) {
+    _updateCurrentSection(forecast, nowIndex, temperatureUnit, windUnit) {
         const current = forecast.current;
-        const nowIndex = findNowIndex(forecast);
         const {high, low} = todayHighLow(forecast);
 
         this._currentIcon.icon_name = weatherIconName(current.weather_code, current.is_day === 1);
@@ -145,5 +185,28 @@ class PopupMainView extends St.BoxLayout {
         this._rainHintLabel.visible = rainWindow !== null;
         if (rainWindow !== null)
             this._rainHintLabel.text = _('Rain likely %s–%s').format(rainWindow.start, rainWindow.end);
+    }
+
+    _updateNextHoursSection(forecast, nowIndex, temperatureUnit) {
+        const hours = nextHours(forecast, nowIndex);
+        this._nextHoursSection.visible = hours.length > 0;
+
+        for (const [index, column] of this._hourColumns.entries()) {
+            const hour = hours[index];
+            column.box.visible = hour !== undefined;
+            if (hour === undefined)
+                continue;
+
+            column.timeLabel.text = hour.label ?? _('Now');
+            column.icon.icon_name = weatherIconName(hour.weatherCode, hour.isDay);
+            column.temperatureLabel.text = formatTemperature(hour.temperature, temperatureUnit);
+
+            column.bar.visible = hour.barFraction !== null;
+            if (hour.barFraction !== null)
+                column.bar.style = `height: ${Math.round(HOUR_BAR_AREA_HEIGHT * hour.barFraction)}px;`;
+
+            const chance = hour.precipitationProbability;
+            column.chanceLabel.text = chance > 0 ? `${Math.round(chance)}%` : '';
+        }
     }
 });
