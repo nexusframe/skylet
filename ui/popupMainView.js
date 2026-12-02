@@ -94,6 +94,9 @@ class PopupMainView extends St.BoxLayout {
     constructor(onOpenPreferences, onOpenAirQuality) {
         super({vertical: true, style_class: 'skylet-popup'});
 
+        this._reasonLabel = new St.Label({style_class: 'skylet-reason'});
+        this.add_child(this._reasonLabel);
+
         this._locationLabel = new St.Label({style_class: 'skylet-location'});
         this._ageLabel = new St.Label({style_class: 'skylet-subtitle'});
         this._updateErrorLabel = new St.Label({style_class: 'skylet-subtitle', text: _("Couldn't update")});
@@ -285,8 +288,12 @@ class PopupMainView extends St.BoxLayout {
         this._airCard.grab_key_focus();
     }
 
-    update({locationName, ageMinutes, showUpdateError, forecast, airQuality, temperatureUnit, windUnit, compareEnabled, compareMetric, compareThreshold}) {
+    update({rainReason, locationName, ageMinutes, showUpdateError, forecast, airQuality, temperatureUnit, windUnit, compareEnabled, compareMetric, compareThreshold}) {
         const hasLocation = locationName !== '';
+
+        this._reasonLabel.visible = rainReason !== null;
+        if (rainReason !== null)
+            this._reasonLabel.text = rainReason === 'now' ? _('Raining now') : _('Rain in 15 min');
 
         this._locationLabel.text = hasLocation ? locationName : _('No location set');
 

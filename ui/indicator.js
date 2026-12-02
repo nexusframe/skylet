@@ -29,6 +29,9 @@ class SkyletIndicator extends PanelMenu.Button {
         this._box = new St.BoxLayout({style_class: 'panel-status-menu-box'});
         this._box.add_child(this._icon);
         this._box.add_child(this._label);
+        this._dotClass = null;
+        this._dot = new St.Widget({style_class: 'skylet-dot', y_align: Clutter.ActorAlign.CENTER, visible: false});
+        this._box.add_child(this._dot);
         this.add_child(this._box);
 
         this._view = new PopupMainView(() => {
@@ -84,7 +87,10 @@ class SkyletIndicator extends PanelMenu.Button {
 
         this._box.opacity = state.stale ? STALE_OPACITY : NORMAL_OPACITY;
 
+        this._updateDot(state.panelDot);
+
         this._view.update({
+            rainReason: state.rainReason,
             locationName: state.locationName,
             ageMinutes: state.ageMinutes,
             showUpdateError: state.showUpdateError,
@@ -99,6 +105,15 @@ class SkyletIndicator extends PanelMenu.Button {
         this._airQualityView.update(state.airQuality);
     }
 
+    _updateDot(panelDot) {
+        if (this._dotClass !== null)
+            this._dot.remove_style_class_name(this._dotClass);
+        this._dotClass = panelDot === null ? null : `skylet-dot-${panelDot}`;
+        this._dot.visible = panelDot !== null;
+        if (this._dotClass !== null)
+            this._dot.add_style_class_name(this._dotClass);
+    }
+
     destroy() {
         this.menu.disconnect(this._menuOpenChangedId);
         this._menuOpenChangedId = null;
@@ -111,6 +126,7 @@ class SkyletIndicator extends PanelMenu.Button {
         this._box = null;
         this._icon = null;
         this._label = null;
+        this._dot = null;
 
         super.destroy();
     }

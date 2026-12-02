@@ -213,3 +213,22 @@
 .skylet-card-button:hover {
     background-color: rgba(127, 127, 127, 0.2);
 }
+
+.skylet-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+}
+
+.skylet-dot-rain {
+    background-color: #62A0EA;
+}
+
+.skylet-dot-aqi {
+    background-color: #FF7800;
+}
+
+.skylet-reason {
+    font-weight: bold;
+    margin-bottom: 6px;
+}
