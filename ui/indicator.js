@@ -71,6 +71,9 @@ class SkyletIndicator extends PanelMenu.Button {
             forecast: state.forecast,
             temperatureUnit: state.temperatureUnit,
             windUnit: state.windUnit,
+            compareEnabled: state.compareEnabled,
+            compareMetric: state.compareMetric,
+            compareThreshold: state.compareThreshold,
         });
     }
 

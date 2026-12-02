@@ -8,8 +8,9 @@ import St from 'gi://St';
 
 import {gettext as _, ngettext} from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import {compareWithYesterday} from '../lib/compare.js';
 import {findNowIndex, findRainWindow, nextHours, pressureTrend, sevenDays, todayHighLow} from '../lib/forecast.js';
-import {formatCompassPoint, formatTemperature, formatWindSpeed} from '../lib/units.js';
+import {formatCompassPoint, formatTemperature, formatTemperatureDifference, formatWindSpeed} from '../lib/units.js';
 import {weatherDescription, weatherIconName} from '../lib/weatherCodes.js';
 
 const CURRENT_ICON_SIZE = 64;
@@ -49,6 +50,42 @@ function pressureText(trend) {
     }
 }
 
+function temperatureComparisonText(temperature, temperatureUnit) {
+    const difference = formatTemperatureDifference(temperature.delta, temperatureUnit);
+    if (temperature.much)
+        return (temperature.delta > 0 ? _('Much warmer than yesterday (%s)') : _('Much colder than yesterday (%s)')).format(difference);
+    return (temperature.delta > 0 ? _('%s warmer than yesterday') : _('%s colder than yesterday')).format(difference);
+}
+
+function secondaryPhrase(secondary) {
+    switch (secondary) {
+    case 'windier':
+        return _('windier');
+    case 'calmer-wind':
+        return _('calmer wind');
+    case 'rain-today':
+        return _('rain today');
+    case 'dry-today':
+    default:
+        return _('dry today');
+    }
+}
+
+function secondaryComparisonText(secondary) {
+    switch (secondary) {
+    case 'windier':
+        return _('Windier than yesterday');
+    case 'calmer-wind':
+        return _('Calmer wind than yesterday');
+    case 'rain-today':
+        return _('Rain today');
+    case 'dry-today':
+        return _('Dry today');
+    default:
+        return _('About the same as yesterday');
+    }
+}
+
 export const PopupMainView = GObject.registerClass(
 class PopupMainView extends St.BoxLayout {
     constructor(onOpenPreferences) {
@@ -78,6 +115,7 @@ class PopupMainView extends St.BoxLayout {
         this.add_child(header);
 
         this._buildCurrentSection();
+        this._buildCompareSection();
         this._buildNextHoursSection();
         this._buildSevenDaysSection();
     }
@@ -113,6 +151,16 @@ class PopupMainView extends St.BoxLayout {
         this._currentSection.add_child(conditions);
         this._currentSection.add_child(this._rainHintLabel);
         this.add_child(this._currentSection);
+    }
+
+    _buildCompareSection() {
+        this._compareMainLabel = new St.Label({style_class: 'skylet-compare-main'});
+        this._compareSecondaryLabel = new St.Label();
+
+        this._compareSection = new St.BoxLayout({style_class: 'skylet-section skylet-compare'});
+        this._compareSection.add_child(this._compareMainLabel);
+        this._compareSection.add_child(this._compareSecondaryLabel);
+        this.add_child(this._compareSection);
     }
 
     _buildNextHoursSection() {
@@ -184,7 +232,7 @@ class PopupMainView extends St.BoxLayout {
         this.add_child(this._sevenDaysSection);
     }
 
-    update({locationName, ageMinutes, showUpdateError, forecast, temperatureUnit, windUnit}) {
+    update({locationName, ageMinutes, showUpdateError, forecast, temperatureUnit, windUnit, compareEnabled, compareMetric, compareThreshold}) {
         const hasLocation = locationName !== '';
 
         this._locationLabel.text = hasLocation ? locationName : _('No location set');
@@ -195,11 +243,13 @@ class PopupMainView extends St.BoxLayout {
         this._updateErrorLabel.visible = hasLocation && showUpdateError;
 
         this._currentSection.visible = forecast !== null;
+        this._compareSection.visible = false;
         this._nextHoursSection.visible = forecast !== null;
         this._sevenDaysSection.visible = forecast !== null;
         if (forecast !== null) {
             const nowIndex = findNowIndex(forecast);
             this._updateCurrentSection(forecast, nowIndex, temperatureUnit, windUnit);
+            this._updateCompareSection(forecast, nowIndex, temperatureUnit, compareEnabled, compareMetric, compareThreshold);
             this._updateNextHoursSection(forecast, nowIndex, temperatureUnit);
             this._updateSevenDaysSection(forecast, temperatureUnit);
         }
@@ -231,6 +281,24 @@ class PopupMainView extends St.BoxLayout {
         this._rainHintLabel.visible = rainWindow !== null;
         if (rainWindow !== null)
             this._rainHintLabel.text = _('Rain likely %s–%s').format(rainWindow.start, rainWindow.end);
+    }
+
+    _updateCompareSection(forecast, nowIndex, temperatureUnit, compareEnabled, compareMetric, compareThreshold) {
+        const comparison = compareEnabled ? compareWithYesterday(forecast, nowIndex, compareMetric, compareThreshold, temperatureUnit) : null;
+        this._compareSection.visible = comparison !== null;
+        if (comparison === null)
+            return;
+
+        const {temperature, secondary} = comparison;
+        this._compareSecondaryLabel.visible = temperature !== null && secondary !== null;
+        if (temperature === null) {
+            this._compareMainLabel.text = secondaryComparisonText(secondary);
+            return;
+        }
+
+        this._compareMainLabel.text = temperatureComparisonText(temperature, temperatureUnit);
+        if (secondary !== null)
+            this._compareSecondaryLabel.text = `· ${secondaryPhrase(secondary)}`;
     }
 
     _updateNextHoursSection(forecast, nowIndex, temperatureUnit) {

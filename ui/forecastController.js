@@ -48,6 +48,9 @@ export class ForecastController {
             locationName: this._settings.get_string('location-name'),
             temperatureUnit: this._settings.get_string('temperature-unit'),
             windUnit: this._settings.get_string('wind-unit'),
+            compareEnabled: this._settings.get_boolean('compare-enabled'),
+            compareMetric: this._settings.get_string('compare-metric'),
+            compareThreshold: this._settings.get_double('compare-threshold'),
             forecast: this._forecast,
             ageMinutes: ageSeconds === null ? null : Math.floor(ageSeconds / 60),
             stale,
@@ -146,6 +149,9 @@ export class ForecastController {
             break;
         case 'temperature-unit':
         case 'wind-unit':
+        case 'compare-enabled':
+        case 'compare-metric':
+        case 'compare-threshold':
             this._onChange();
             break;
         }
