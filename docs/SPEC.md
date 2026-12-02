@@ -157,9 +157,10 @@ latitude, longitude
 timezone=auto
 past_days=1
 forecast_days=2
-current=european_aqi,pm2_5,pm10,nitrogen_dioxide,ozone
+current=european_aqi,pm2_5,pm10,nitrogen_dioxide,ozone,european_aqi_pm2_5,european_aqi_pm10,european_aqi_nitrogen_dioxide,european_aqi_ozone
 hourly=european_aqi
 ```
+The four `european_aqi_*` sub-indices give the level text of each pollutant (§2.4).
 Attribution to Open-Meteo (CC BY 4.0) and to CAMS (Copernicus Atmosphere Monitoring Service) is required. The air-quality grid is coarser than the forecast grid (about 10 km).
 
 ### 3.3 Geocoding
