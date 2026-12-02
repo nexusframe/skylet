@@ -22,9 +22,11 @@ export class ForecastController {
         this._onChange = onChange;
 
         this._forecast = null;
+        this._airQuality = null;
         this._lastRequestTime = null;
         this._lastSuccessTime = null;
         this._lastRequestFailed = false;
+        this._airRequestFailed = false;
         this._refreshSourceId = null;
         this._locationSourceId = null;
 
@@ -52,6 +54,7 @@ export class ForecastController {
             compareMetric: this._settings.get_string('compare-metric'),
             compareThreshold: this._settings.get_double('compare-threshold'),
             forecast: this._forecast,
+            airQuality: this._airQuality,
             ageMinutes: ageSeconds === null ? null : Math.floor(ageSeconds / 60),
             stale,
             showUpdateError: hasLocation && (this._lastRequestFailed || stale),
@@ -82,38 +85,46 @@ export class ForecastController {
             }
         }
 
-        this._loadForecast();
+        this._loadData();
     }
 
-    async _loadForecast() {
+    async _loadData() {
         this._lastRequestTime = Date.now();
         const cancellable = this._cancellable;
+        const latitude = this._settings.get_double('latitude');
+        const longitude = this._settings.get_double('longitude');
 
-        let forecast;
-        try {
-            forecast = await this._client.fetchForecast(
-                this._settings.get_double('latitude'),
-                this._settings.get_double('longitude'),
-                cancellable);
-        } catch (error) {
-            if (cancellable.is_cancelled())
-                return;
+        const [forecastResult, airResult] = await Promise.allSettled([
+            this._client.fetchForecast(latitude, longitude, cancellable),
+            this._client.fetchAirQuality(latitude, longitude, cancellable),
+        ]);
 
+        if (cancellable.is_cancelled())
+            return;
+
+        if (airResult.status === 'fulfilled') {
+            this._airQuality = airResult.value;
+            this._airRequestFailed = false;
+        } else {
+            this._airQuality = null;
+            if (!this._airRequestFailed)
+                console.warn(`Skylet: air quality request failed: ${airResult.reason.message}`);
+            this._airRequestFailed = true;
+        }
+
+        if (forecastResult.status === 'rejected') {
             if (!this._lastRequestFailed)
-                console.warn(`Skylet: forecast request failed: ${error.message}`);
+                console.warn(`Skylet: forecast request failed: ${forecastResult.reason.message}`);
             this._lastRequestFailed = true;
             this._scheduleRefresh(RETRY_SECONDS);
             this._onChange();
             return;
         }
 
-        if (cancellable.is_cancelled())
-            return;
-
-        this._forecast = forecast;
+        this._forecast = forecastResult.value;
         this._lastSuccessTime = Date.now();
         this._lastRequestFailed = false;
-        this._scheduleRefresh(this._settings.get_uint('refresh-interval') * 60);
+        this._scheduleRefresh(this._airRequestFailed ? RETRY_SECONDS : this._settings.get_uint('refresh-interval') * 60);
         this._onChange();
     }
 
@@ -163,7 +174,7 @@ export class ForecastController {
 
         this._cancellable.cancel();
         this._cancellable = new Gio.Cancellable();
-        this._loadForecast();
+        this._loadData();
     }
 
     _resetForLocation() {
@@ -171,9 +182,11 @@ export class ForecastController {
         this._cancellable = new Gio.Cancellable();
 
         this._forecast = null;
+        this._airQuality = null;
         this._lastRequestTime = null;
         this._lastSuccessTime = null;
         this._lastRequestFailed = false;
+        this._airRequestFailed = false;
 
         if (this._refreshSourceId !== null) {
             GLib.Source.remove(this._refreshSourceId);
@@ -207,5 +220,6 @@ export class ForecastController {
         this._settings = null;
         this._onChange = null;
         this._forecast = null;
+        this._airQuality = null;
     }
 }

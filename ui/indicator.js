@@ -69,6 +69,7 @@ class SkyletIndicator extends PanelMenu.Button {
             ageMinutes: state.ageMinutes,
             showUpdateError: state.showUpdateError,
             forecast: state.forecast,
+            airQuality: state.airQuality,
             temperatureUnit: state.temperatureUnit,
             windUnit: state.windUnit,
             compareEnabled: state.compareEnabled,
