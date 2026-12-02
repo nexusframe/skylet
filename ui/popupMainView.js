@@ -17,6 +17,7 @@ const CURRENT_ICON_SIZE = 64;
 const HOUR_ICON_SIZE = 24;
 const HOUR_COLUMN_COUNT = 8;
 const HOUR_BAR_MAX_HEIGHT = 40;
+const GHOST_BAR_BORDER = 1;
 const DAY_ROW_COUNT = 7;
 const DAY_ICON_SIZE = 24;
 const DAY_BAR_WIDTH = 140;
@@ -172,21 +173,32 @@ class PopupMainView extends St.BoxLayout {
                 timeLabel: new St.Label({style_class: 'skylet-hour-time', x_align: Clutter.ActorAlign.CENTER}),
                 icon: new St.Icon({icon_size: HOUR_ICON_SIZE, x_align: Clutter.ActorAlign.CENTER}),
                 temperatureLabel: new St.Label({x_align: Clutter.ActorAlign.CENTER}),
-                bar: new St.Widget({style_class: 'skylet-hour-bar', x_align: Clutter.ActorAlign.CENTER}),
+                bars: new St.BoxLayout({style_class: 'skylet-hour-bars', x_align: Clutter.ActorAlign.CENTER}),
+                bar: new St.Widget({style_class: 'skylet-hour-bar'}),
+                ghostBar: new St.Widget({style_class: 'skylet-hour-ghost-bar'}),
                 chanceLabel: new St.Label({style_class: 'skylet-hour-chance', x_align: Clutter.ActorAlign.CENTER}),
             };
             column.box.add_child(column.timeLabel);
             column.box.add_child(column.icon);
             column.box.add_child(column.temperatureLabel);
-            column.box.add_child(column.bar);
+            column.bars.add_child(column.bar);
+            column.bars.add_child(column.ghostBar);
+            column.box.add_child(column.bars);
             column.box.add_child(column.chanceLabel);
             columnsBox.add_child(column.box);
             this._hourColumns.push(column);
         }
 
+        this._hoursLegend = new St.BoxLayout({style_class: 'skylet-hours-legend'});
+        this._hoursLegend.add_child(new St.Widget({style_class: 'skylet-legend-today', y_align: Clutter.ActorAlign.CENTER}));
+        this._hoursLegend.add_child(new St.Label({text: _('Today'), y_align: Clutter.ActorAlign.CENTER}));
+        this._hoursLegend.add_child(new St.Widget({style_class: 'skylet-legend-yesterday', y_align: Clutter.ActorAlign.CENTER}));
+        this._hoursLegend.add_child(new St.Label({text: _('Yesterday'), y_align: Clutter.ActorAlign.CENTER}));
+
         this._nextHoursSection = new St.BoxLayout({vertical: true, style_class: 'skylet-section'});
         this._nextHoursSection.add_child(new St.Label({style_class: 'skylet-subtitle', text: _('Next hours')}));
         this._nextHoursSection.add_child(columnsBox);
+        this._nextHoursSection.add_child(this._hoursLegend);
         this.add_child(this._nextHoursSection);
     }
 
@@ -250,7 +262,7 @@ class PopupMainView extends St.BoxLayout {
             const nowIndex = findNowIndex(forecast);
             this._updateCurrentSection(forecast, nowIndex, temperatureUnit, windUnit);
             this._updateCompareSection(forecast, nowIndex, temperatureUnit, compareEnabled, compareMetric, compareThreshold);
-            this._updateNextHoursSection(forecast, nowIndex, temperatureUnit);
+            this._updateNextHoursSection(forecast, nowIndex, temperatureUnit, compareEnabled);
             this._updateSevenDaysSection(forecast, temperatureUnit);
         }
     }
@@ -301,9 +313,10 @@ class PopupMainView extends St.BoxLayout {
             this._compareSecondaryLabel.text = `· ${secondaryPhrase(secondary)}`;
     }
 
-    _updateNextHoursSection(forecast, nowIndex, temperatureUnit) {
+    _updateNextHoursSection(forecast, nowIndex, temperatureUnit, compareEnabled) {
         const hours = nextHours(forecast, nowIndex);
         this._nextHoursSection.visible = hours.length > 0;
+        this._hoursLegend.visible = compareEnabled && hours.some(hour => hour.yesterdayBarFraction !== null);
 
         for (const [index, column] of this._hourColumns.entries()) {
             const hour = hours[index];
@@ -317,6 +330,13 @@ class PopupMainView extends St.BoxLayout {
 
             const barHeight = Math.round(HOUR_BAR_MAX_HEIGHT * (hour.barFraction ?? 0));
             column.bar.style = `margin-top: ${HOUR_BAR_MAX_HEIGHT - barHeight}px; height: ${barHeight}px;`;
+
+            column.ghostBar.visible = compareEnabled && hour.yesterdayBarFraction !== null;
+            if (column.ghostBar.visible) {
+                const ghostHeight = Math.max(Math.round(HOUR_BAR_MAX_HEIGHT * hour.yesterdayBarFraction), 2 * GHOST_BAR_BORDER);
+                const innerHeight = ghostHeight - 2 * GHOST_BAR_BORDER;
+                column.ghostBar.style = `margin-top: ${HOUR_BAR_MAX_HEIGHT - ghostHeight}px; height: ${innerHeight}px;`;
+            }
 
             const chance = hour.precipitationProbability;
             column.chanceLabel.text = chance > 0 ? `${Math.round(chance)}%` : '';

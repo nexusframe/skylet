@@ -63,7 +63,7 @@ Sections have a fixed order. Width is fixed at ~420 px.
 2. **Current conditions**: large icon, temperature, condition text, "Feels like X° · H Y° L Z°", then 3 fixed **quick-fact chips**: wind (`14 km/h SW`), UV index (`UV 1`), pressure trend (rules in §2.5): "Pressure ↓" for Falling and Falling fast, "Pressure ↑" for Rising and Rising fast, "Pressure steady" without an arrow.
    - Under it, a one-line rain hint: "Rain likely 18:00–20:00". Rule: take the remaining hours of today with `precipitation_probability` ≥ 50 %. Merge consecutive hours into one window. Show the first window only. No such hour: no line.
 3. **Compare with yesterday**: one line, e.g. "**3° warmer than yesterday** · calmer wind". Rules in §4. Hidden when `compare-enabled` is off.
-4. **Next hours**: 8 columns, no scroll (about 47 px each). Reason: 12 columns in ~380 px are too narrow, and horizontal scroll in a `PopupMenu` needs extra code. Each: time, icon, temperature, today's bar, yesterday's ghost bar (dashed outline), precipitation chance if > 0. Legend: today / yesterday.
+4. **Next hours**: 8 columns, no scroll (about 47 px each). Reason: 12 columns in ~380 px are too narrow, and horizontal scroll in a `PopupMenu` needs extra code. Each: time, icon, temperature, today's bar, yesterday's ghost bar (thin outline), precipitation chance if > 0. Legend: today / yesterday.
 5. **7 days**: rows with day name, icon, precipitation chance, low, range bar (shared min/max across the week), high. Today's row shows a white dot at the current temperature. Clicking a row opens **Day detail** for that day.
 6. **Air quality** card: AQI number, level name + coloured dot, "Better than yesterday (41)". Click → Air quality view.
 7. **Moon** card: phase icon, phase name, "% lit · full in N days", moonrise and moonset.
@@ -225,7 +225,7 @@ One state at a time:
 - Secondary phrase (pick the strongest one, max one):
   - Wind (km/h): skip if yesterday < 3 km/h. Reason: avoid division by zero. Ratio ≥ 1.3 → "windier"; ≤ 0.7 → "calmer wind".
   - Rain today vs yesterday's total (`precipitation_sum`, mm). "Some" means ≥ 1 mm. None → some: "rain today"; some → none: "dry today".
-- Ghost bars: yesterday's value for the same hours, dashed outline, behind/next to today's bar. Hypothesis, not tested: St CSS may not draw dashed borders. Test it in a nested session at the start of milestone 2.
+- Ghost bars: yesterday's value for the same hours, thin solid outline `#9A9AA2`, next to today's bar. St draws `dashed` like `solid`, so the outline is solid (owner decision 2026-12-03).
 - Same logic for AQI: "Better/Worse than yesterday (N)" when EAQI differs by ≥ 5.
 
 ---
@@ -262,7 +262,7 @@ The popup inherits GNOME Shell styling; only these are custom (put them in `styl
 | Use | Colour |
 |---|---|
 | Today's bars / accent | `#78AEED` |
-| Yesterday ghost bars | dashed `#9A9AA2` |
+| Yesterday ghost bars | outline `#9A9AA2` |
 | Rain dot | `#62A0EA` |
 | Air dot / warning | `#FF7800` |
 | AQI Good / Fair / Moderate / Poor / Very poor / Extremely poor | `#2EC27E` / `#A6D94C` / `#F6D32D` / `#FF7800` / `#E01B24` / `#9141AC` |

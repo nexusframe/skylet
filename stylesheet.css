@@ -55,6 +55,35 @@
     background-color: #78AEED;
 }
 
+.skylet-hour-bars {
+    spacing: 2px;
+}
+
+.skylet-hour-ghost-bar {
+    width: 6px;
+    border: 1px solid #9A9AA2;
+    border-radius: 4px;
+}
+
+.skylet-hours-legend {
+    spacing: 6px;
+    font-size: 0.85em;
+}
+
+.skylet-legend-today {
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    background-color: #78AEED;
+}
+
+.skylet-legend-yesterday {
+    width: 6px;
+    height: 6px;
+    border: 1px solid #9A9AA2;
+    border-radius: 4px;
+}
+
 .skylet-day {
     spacing: 8px;
     padding: 7px 0;
