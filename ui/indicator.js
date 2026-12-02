@@ -11,6 +11,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {formatTemperature} from '../lib/units.js';
 import {weatherIconName} from '../lib/weatherCodes.js';
+import {AirQualityView} from './airQualityView.js';
 import {ForecastController} from './forecastController.js';
 import {PopupMainView} from './popupMainView.js';
 
@@ -33,21 +34,40 @@ class SkyletIndicator extends PanelMenu.Button {
         this._view = new PopupMainView(() => {
             this.menu.close();
             openPreferences();
+        }, () => this._showAirQualityView());
+        this._airQualityView = new AirQualityView(() => {
+            this._showMainView();
+            this._view.focusAirCard();
         });
+        this._airQualityView.visible = false;
         const viewItem = new PopupMenu.PopupBaseMenuItem({activate: false, hover: false, can_focus: false});
         viewItem.track_hover = false;
         viewItem.add_child(this._view);
+        viewItem.add_child(this._airQualityView);
         this.menu.addMenuItem(viewItem);
 
         this._menuOpenChangedId = this.menu.connect('open-state-changed', (_menu, isOpen) => {
-            if (!isOpen)
+            if (!isOpen) {
+                this._showMainView();
                 return;
+            }
             this._controller.popupOpened();
             this._updateDisplay();
         });
 
         this._controller = new ForecastController(settings, versionName, () => this._updateDisplay());
         this._updateDisplay();
+    }
+
+    _showMainView() {
+        this._airQualityView.visible = false;
+        this._view.visible = true;
+    }
+
+    _showAirQualityView() {
+        this._view.visible = false;
+        this._airQualityView.visible = true;
+        this._airQualityView.focusBackButton();
     }
 
     _updateDisplay() {
@@ -76,6 +96,7 @@ class SkyletIndicator extends PanelMenu.Button {
             compareMetric: state.compareMetric,
             compareThreshold: state.compareThreshold,
         });
+        this._airQualityView.update(state.airQuality);
     }
 
     destroy() {
@@ -86,6 +107,7 @@ class SkyletIndicator extends PanelMenu.Button {
         this._controller = null;
 
         this._view = null;
+        this._airQualityView = null;
         this._box = null;
         this._icon = null;
         this._label = null;

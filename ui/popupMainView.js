@@ -91,7 +91,7 @@ function secondaryComparisonText(secondary) {
 
 export const PopupMainView = GObject.registerClass(
 class PopupMainView extends St.BoxLayout {
-    constructor(onOpenPreferences) {
+    constructor(onOpenPreferences, onOpenAirQuality) {
         super({vertical: true, style_class: 'skylet-popup'});
 
         this._locationLabel = new St.Label({style_class: 'skylet-location'});
@@ -262,20 +262,27 @@ class PopupMainView extends St.BoxLayout {
         this._aqiRow.add_child(this._aqiDot);
         this._aqiRow.add_child(this._aqiLevelLabel);
 
-        const airCard = new St.BoxLayout({vertical: true, x_expand: true, style_class: 'skylet-card'});
-        airCard.add_child(new St.Label({style_class: 'skylet-subtitle', text: _('Air quality')}));
-        airCard.add_child(this._aqiRow);
-        airCard.add_child(this._aqiCompareLabel);
-        airCard.add_child(this._aqiUnavailableLabel);
+        const airCardContent = new St.BoxLayout({vertical: true});
+        airCardContent.add_child(new St.Label({style_class: 'skylet-subtitle', text: _('Air quality')}));
+        airCardContent.add_child(this._aqiRow);
+        airCardContent.add_child(this._aqiCompareLabel);
+        airCardContent.add_child(this._aqiUnavailableLabel);
+
+        this._airCard = new St.Button({style_class: 'skylet-card skylet-card-button', x_expand: true, can_focus: true, child: airCardContent});
+        this._airCard.connect('clicked', () => onOpenAirQuality());
 
         this._cardsSection = new St.BoxLayout({style_class: 'skylet-section skylet-cards'});
-        this._cardsSection.add_child(airCard);
+        this._cardsSection.add_child(this._airCard);
         this.add_child(this._cardsSection);
     }
 
     _buildFooter() {
         this._footerLabel = new St.Label({style_class: 'skylet-footer', text: _('Weather and air data: Open-Meteo · CAMS'), opacity: FOOTER_OPACITY});
         this.add_child(this._footerLabel);
+    }
+
+    focusAirCard() {
+        this._airCard.grab_key_focus();
     }
 
     update({locationName, ageMinutes, showUpdateError, forecast, airQuality, temperatureUnit, windUnit, compareEnabled, compareMetric, compareThreshold}) {
@@ -310,6 +317,8 @@ class PopupMainView extends St.BoxLayout {
         const band = europeanAqiBand(aqi);
         const available = band !== null;
 
+        this._airCard.reactive = available;
+        this._airCard.can_focus = available;
         this._aqiRow.visible = available;
         this._aqiUnavailableLabel.visible = !available;
         const comparison = available ? compareAqiWithYesterday(airQuality) : null;
