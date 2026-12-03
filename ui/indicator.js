@@ -13,6 +13,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {formatTemperature} from '../lib/units.js';
 import {isClearNight, weatherIconName} from '../lib/weatherCodes.js';
 import {AirQualityView} from './airQualityView.js';
+import {DayDetailView} from './dayDetailView.js';
 import {ForecastController} from './forecastController.js';
 import {PopupMainView} from './popupMainView.js';
 
@@ -44,16 +45,20 @@ class SkyletIndicator extends PanelMenu.Button {
         this._view = new PopupMainView(() => {
             this.menu.close();
             openPreferences();
-        }, () => this._showAirQualityView());
+        }, () => this._showAirQualityView(), date => this._showDayDetailView(date));
         this._airQualityView = new AirQualityView(() => {
             this._showMainView();
             this._view.focusAirCard();
         });
         this._airQualityView.visible = false;
+        this._detailDate = null;
+        this._dayDetailView = new DayDetailView(() => this._closeDayDetail());
+        this._dayDetailView.visible = false;
         const viewItem = new PopupMenu.PopupBaseMenuItem({activate: false, hover: false, can_focus: false});
         viewItem.track_hover = false;
         viewItem.add_child(this._view);
         viewItem.add_child(this._airQualityView);
+        viewItem.add_child(this._dayDetailView);
         this.menu.addMenuItem(viewItem);
 
         this._menuOpenChangedId = this.menu.connect('open-state-changed', (_menu, isOpen) => {
@@ -71,7 +76,37 @@ class SkyletIndicator extends PanelMenu.Button {
 
     _showMainView() {
         this._airQualityView.visible = false;
+        this._dayDetailView.visible = false;
         this._view.visible = true;
+        this._detailDate = null;
+    }
+
+    _showDayDetailView(date) {
+        this._detailDate = date;
+        if (!this._updateDayDetail(this._controller.getState())) {
+            this._detailDate = null;
+            return;
+        }
+        this._view.visible = false;
+        this._dayDetailView.visible = true;
+        this._dayDetailView.focusBackButton();
+    }
+
+    _closeDayDetail() {
+        const date = this._detailDate;
+        this._showMainView();
+        this._view.focusDayRow(date);
+    }
+
+    _updateDayDetail(state) {
+        return this._dayDetailView.update({
+            forecast: state.forecast,
+            date: this._detailDate,
+            temperatureUnit: state.temperatureUnit,
+            windUnit: state.windUnit,
+            compareEnabled: state.compareEnabled,
+            compareThreshold: state.compareThreshold,
+        });
     }
 
     _showAirQualityView() {
@@ -116,6 +151,8 @@ class SkyletIndicator extends PanelMenu.Button {
             moonIcon: this._moonIcons[state.moon.iconIndex],
         });
         this._airQualityView.update(state.airQuality);
+        if (this._detailDate !== null && !this._updateDayDetail(state))
+            this._showMainView();
     }
 
     _updateDot(panelDot) {
@@ -137,6 +174,7 @@ class SkyletIndicator extends PanelMenu.Button {
         this._moonIcons = null;
         this._view = null;
         this._airQualityView = null;
+        this._dayDetailView = null;
         this._box = null;
         this._icon = null;
         this._label = null;

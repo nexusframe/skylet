@@ -95,7 +95,7 @@ function secondaryComparisonText(secondary) {
 
 export const PopupMainView = GObject.registerClass(
 class PopupMainView extends St.BoxLayout {
-    constructor(onOpenPreferences, onOpenAirQuality) {
+    constructor(onOpenPreferences, onOpenAirQuality, onOpenDay) {
         super({vertical: true, style_class: 'skylet-popup'});
 
         this._reasonLabel = new St.Label({style_class: 'skylet-reason'});
@@ -127,7 +127,7 @@ class PopupMainView extends St.BoxLayout {
         this._buildCurrentSection();
         this._buildCompareSection();
         this._buildNextHoursSection();
-        this._buildSevenDaysSection();
+        this._buildSevenDaysSection(onOpenDay);
         this._buildCardsSection(onOpenAirQuality);
         this._buildFooter();
     }
@@ -213,12 +213,13 @@ class PopupMainView extends St.BoxLayout {
         this.add_child(this._nextHoursSection);
     }
 
-    _buildSevenDaysSection() {
+    _buildSevenDaysSection(onOpenDay) {
         const daysBox = new St.BoxLayout({vertical: true, style_class: 'skylet-days'});
         const center = Clutter.ActorAlign.CENTER;
         this._dayRows = [];
         for (let index = 0; index < DAY_ROW_COUNT; index++) {
             const row = {
+                date: null,
                 box: new St.BoxLayout({style_class: 'skylet-day'}),
                 nameLabel: new St.Label({x_expand: true, y_align: center}),
                 icon: new St.Icon({icon_size: DAY_ICON_SIZE, y_align: center}),
@@ -245,7 +246,9 @@ class PopupMainView extends St.BoxLayout {
             row.box.add_child(row.lowLabel);
             row.box.add_child(row.bar);
             row.box.add_child(row.highLabel);
-            daysBox.add_child(row.box);
+            row.button = new St.Button({style_class: 'skylet-day-button', child: row.box, can_focus: true, x_expand: true});
+            row.button.connect('clicked', () => onOpenDay(row.date));
+            daysBox.add_child(row.button);
             this._dayRows.push(row);
         }
 
@@ -311,6 +314,12 @@ class PopupMainView extends St.BoxLayout {
 
     focusAirCard() {
         this._airCard.grab_key_focus();
+    }
+
+    focusDayRow(date) {
+        const row = this._dayRows.find(candidate => candidate.button.visible && candidate.date === date);
+        if (row !== undefined)
+            row.button.grab_key_focus();
     }
 
     update({rainReason, locationName, ageMinutes, showUpdateError, forecast, airQuality, temperatureUnit, windUnit, compareEnabled, compareMetric, compareThreshold, moon, moonIcon}) {
@@ -467,10 +476,11 @@ class PopupMainView extends St.BoxLayout {
 
         for (const [index, row] of this._dayRows.entries()) {
             const day = days[index];
-            row.box.visible = day !== undefined;
+            row.button.visible = day !== undefined;
             if (day === undefined)
                 continue;
 
+            row.date = day.date;
             row.nameLabel.text = day.label ?? _('Today');
             row.icon.icon_name = weatherIconName(day.weatherCode, true);
             row.lowLabel.text = formatTemperature(day.low, temperatureUnit);
