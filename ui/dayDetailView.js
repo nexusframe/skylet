@@ -1,0 +1,311 @@
+// Generated with AI for personal use.
+// Do NOT upload to extensions.gnome.org (EGO) unless you understand JavaScript
+// and can maintain this code.
+
+import Clutter from 'gi://Clutter';
+import GObject from 'gi://GObject';
+import Pango from 'gi://Pango';
+import St from 'gi://St';
+
+import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
+
+import {compareDays} from '../lib/compare.js';
+import {dayDateLabel, dayDetail, uvLevel} from '../lib/forecast.js';
+import {formatCompassPoint, formatTemperature, formatTemperatureDifference, formatWindSpeed} from '../lib/units.js';
+import {weatherDescription, weatherIconName} from '../lib/weatherCodes.js';
+
+const FOOTER_OPACITY = 180;
+const BACK_ICON_SIZE = 16;
+const SUMMARY_ICON_SIZE = 48;
+const WIND_ARROW_SIZE = 16;
+const VISIBILITY_DECIMALS_LIMIT_KM = 10;
+const MISSING_VALUE = '--';
+const MISSING_TIME = '—';
+
+function temperatureComparisonText(temperature, base, temperatureUnit) {
+    const difference = formatTemperatureDifference(temperature.delta, temperatureUnit);
+    const warmer = temperature.delta > 0;
+    if (temperature.same)
+        return base === 'yesterday' ? _('About as warm as yesterday') : _('About as warm as today');
+    if (temperature.much) {
+        if (base === 'yesterday')
+            return (warmer ? _('Much warmer than yesterday (%s)') : _('Much colder than yesterday (%s)')).format(difference);
+        return (warmer ? _('Much warmer than today (%s)') : _('Much colder than today (%s)')).format(difference);
+    }
+    if (base === 'yesterday')
+        return (warmer ? _('%s warmer than yesterday') : _('%s colder than yesterday')).format(difference);
+    return (warmer ? _('%s warmer than today') : _('%s colder than today')).format(difference);
+}
+
+function pressureTrendText(trend) {
+    switch (trend) {
+    case 'falling-fast':
+        return _('Falling fast');
+    case 'falling':
+        return _('Falling');
+    case 'rising-fast':
+        return _('Rising fast');
+    case 'rising':
+        return _('Rising');
+    default:
+        return _('Steady');
+    }
+}
+
+function uvLevelText(level) {
+    switch (level) {
+    case 'low':
+        return _('Low');
+    case 'moderate':
+        return _('Moderate');
+    case 'high':
+        return _('High');
+    case 'very-high':
+        return _('Very high');
+    default:
+        return _('Extreme');
+    }
+}
+
+function uvAdviceText(level) {
+    switch (level) {
+    case 'low':
+        return _('No protection needed');
+    case 'moderate':
+        return _('Use sunscreen and a hat');
+    case 'high':
+        return _('Seek shade at midday');
+    case 'very-high':
+        return _('Avoid the midday sun');
+    default:
+        return _('Stay out of the sun');
+    }
+}
+
+function visibilityText(metres) {
+    const kilometres = Math.round(metres / 100) / 10;
+    const number = kilometres < VISIBILITY_DECIMALS_LIMIT_KM ? kilometres.toFixed(1) : String(Math.round(kilometres));
+    return _('%s km').format(number);
+}
+
+function daylightText(seconds) {
+    const minutes = Math.round(seconds / 60);
+    return _('Daylight %d h %d min').format(Math.floor(minutes / 60), minutes % 60);
+}
+
+function wrappingLabel(styleClass) {
+    const label = new St.Label({style_class: styleClass});
+    label.clutter_text.line_wrap = true;
+    label.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
+    return label;
+}
+
+export const DayDetailView = GObject.registerClass(
+class DayDetailView extends St.BoxLayout {
+    constructor(onBack) {
+        super({vertical: true, style_class: 'skylet-popup'});
+
+        this.add_child(this._buildBackButton(onBack));
+        this._buildSummarySection();
+        this._buildChipsRow();
+        this._buildTiles();
+
+        const footerLabel = new St.Label({style_class: 'skylet-footer', text: _('Weather data: Open-Meteo'), opacity: FOOTER_OPACITY});
+        this.add_child(footerLabel);
+    }
+
+    _buildBackButton(onBack) {
+        this._backLabel = new St.Label({y_align: Clutter.ActorAlign.CENTER});
+        const content = new St.BoxLayout();
+        content.add_child(new St.Icon({icon_name: 'go-previous-symbolic', icon_size: BACK_ICON_SIZE, y_align: Clutter.ActorAlign.CENTER}));
+        content.add_child(this._backLabel);
+
+        this._backButton = new St.Button({
+            style_class: 'skylet-back-button',
+            child: content,
+            can_focus: true,
+            x_align: Clutter.ActorAlign.START,
+        });
+        this._backButton.connect('clicked', () => onBack());
+        return this._backButton;
+    }
+
+    _buildSummarySection() {
+        this._summaryIcon = new St.Icon({icon_size: SUMMARY_ICON_SIZE, y_align: Clutter.ActorAlign.CENTER});
+        this._highLowLabel = new St.Label({style_class: 'skylet-detail-high'});
+        this._descriptionLabel = new St.Label({style_class: 'skylet-subtitle'});
+
+        const texts = new St.BoxLayout({vertical: true, y_align: Clutter.ActorAlign.CENTER});
+        texts.add_child(this._highLowLabel);
+        texts.add_child(this._descriptionLabel);
+
+        const section = new St.BoxLayout({style_class: 'skylet-section skylet-detail-summary'});
+        section.add_child(this._summaryIcon);
+        section.add_child(texts);
+        this.add_child(section);
+    }
+
+    _buildChipsRow() {
+        this._temperatureChip = new St.Label({style_class: 'skylet-chip skylet-chip-accent'});
+        this._windChip = new St.Label({style_class: 'skylet-chip'});
+        this._rainChip = new St.Label({style_class: 'skylet-chip'});
+
+        this._chipsRow = new St.BoxLayout({style_class: 'skylet-chips'});
+        this._chipsRow.add_child(this._temperatureChip);
+        this._chipsRow.add_child(this._windChip);
+        this._chipsRow.add_child(this._rainChip);
+        this.add_child(this._chipsRow);
+    }
+
+    _buildTile(title, detailCount) {
+        const tile = {
+            box: new St.BoxLayout({vertical: true, style_class: 'skylet-card skylet-tile', x_expand: true}),
+            valueLabel: new St.Label({style_class: 'skylet-tile-value', y_align: Clutter.ActorAlign.CENTER}),
+            valueRow: new St.BoxLayout({style_class: 'skylet-tile-value-row'}),
+            details: [],
+        };
+        tile.box.add_child(new St.Label({style_class: 'skylet-tile-title', text: title}));
+        tile.valueRow.add_child(tile.valueLabel);
+        tile.box.add_child(tile.valueRow);
+        for (let index = 0; index < detailCount; index++) {
+            const detail = wrappingLabel('skylet-subtitle');
+            tile.details.push(detail);
+            tile.box.add_child(detail);
+        }
+        return tile;
+    }
+
+    _buildTiles() {
+        this._windTile = this._buildTile(_('Wind'), 1);
+        this._windArrow = new St.Icon({icon_name: 'go-up-symbolic', icon_size: WIND_ARROW_SIZE, y_align: Clutter.ActorAlign.CENTER});
+        this._windArrow.set_pivot_point(0.5, 0.5);
+        this._windTile.valueRow.add_child(this._windArrow);
+
+        this._pressureTile = this._buildTile(_('Pressure'), 1);
+        this._humidityTile = this._buildTile(_('Humidity'), 1);
+        this._uvTile = this._buildTile(_('UV index'), 2);
+        this._visibilityTile = this._buildTile(_('Visibility'), 1);
+        this._sunTile = this._buildTile(_('Sun'), 1);
+
+        const tilePairs = [
+            [this._windTile, this._pressureTile],
+            [this._humidityTile, this._uvTile],
+            [this._visibilityTile, this._sunTile],
+        ];
+        for (const pair of tilePairs) {
+            const row = new St.BoxLayout({style_class: 'skylet-tile-row'});
+            row.layout_manager.homogeneous = true;
+            for (const tile of pair)
+                row.add_child(tile.box);
+            this.add_child(row);
+        }
+    }
+
+    focusBackButton() {
+        this._backButton.grab_key_focus();
+    }
+
+    update({forecast, date, temperatureUnit, windUnit, compareEnabled, compareThreshold}) {
+        if (forecast === null)
+            return false;
+
+        const detail = dayDetail(forecast, date);
+        if (detail === null)
+            return false;
+
+        const dateLabel = dayDateLabel(date);
+        this._backLabel.text = detail.isToday ? _('Today · %s').format(dateLabel) : dateLabel;
+
+        this._summaryIcon.icon_name = weatherIconName(detail.weatherCode, true);
+        this._highLowLabel.text = `${formatTemperature(detail.high, temperatureUnit)} / ${formatTemperature(detail.low, temperatureUnit)}`;
+        this._descriptionLabel.text = weatherDescription(detail.weatherCode, _);
+
+        this._updateChips(forecast, date, temperatureUnit, compareEnabled, compareThreshold);
+        this._updateWindTile(detail, windUnit);
+        this._updatePressureTile(detail);
+        this._updateHumidityTile(detail, temperatureUnit);
+        this._updateUvTile(detail);
+        this._updateVisibilityTile(detail);
+        this._updateSunTile(detail);
+        return true;
+    }
+
+    _updateChips(forecast, date, temperatureUnit, compareEnabled, compareThreshold) {
+        const comparison = compareEnabled ? compareDays(forecast, date, compareThreshold, temperatureUnit) : null;
+        this._chipsRow.visible = comparison !== null && (comparison.temperature !== null || comparison.wind !== null || comparison.rain !== null);
+        if (!this._chipsRow.visible)
+            return;
+
+        const temperature = comparison.temperature;
+        this._temperatureChip.visible = temperature !== null;
+        if (temperature !== null)
+            this._temperatureChip.text = temperatureComparisonText(temperature, comparison.base, temperatureUnit);
+
+        this._windChip.visible = comparison.wind !== null;
+        if (comparison.wind !== null)
+            this._windChip.text = comparison.wind === 'windier' ? _('Windier') : _('Calmer wind');
+
+        this._rainChip.visible = comparison.rain !== null;
+        if (comparison.rain !== null)
+            this._rainChip.text = comparison.rain === 'rain-today' ? _('More rain') : _('Less rain');
+    }
+
+    _updateWindTile(detail, windUnit) {
+        const tile = this._windTile;
+        tile.valueLabel.text = formatWindSpeed(detail.windSpeed, windUnit, _);
+        const gusts = formatWindSpeed(detail.windGusts, windUnit, _);
+        const hasDirection = Number.isFinite(detail.windDirection);
+        this._windArrow.visible = hasDirection;
+        if (hasDirection) {
+            this._windArrow.rotation_angle_z = (detail.windDirection + 180) % 360;
+            tile.details[0].text = _('From %s · gusts %s').format(formatCompassPoint(detail.windDirection, _), gusts);
+        } else {
+            tile.details[0].text = _('Gusts %s').format(gusts);
+        }
+    }
+
+    _updatePressureTile(detail) {
+        const tile = this._pressureTile;
+        tile.valueLabel.text = Number.isFinite(detail.pressure) ? _('%d hPa').format(Math.round(detail.pressure)) : MISSING_VALUE;
+        tile.details[0].visible = detail.pressureTrend !== null;
+        if (detail.pressureTrend !== null)
+            tile.details[0].text = pressureTrendText(detail.pressureTrend);
+    }
+
+    _updateHumidityTile(detail, temperatureUnit) {
+        const tile = this._humidityTile;
+        tile.valueLabel.text = Number.isFinite(detail.humidity) ? `${Math.round(detail.humidity)}%` : MISSING_VALUE;
+        tile.details[0].visible = Number.isFinite(detail.dewPoint);
+        if (Number.isFinite(detail.dewPoint))
+            tile.details[0].text = _('Dew point %s').format(formatTemperature(detail.dewPoint, temperatureUnit));
+    }
+
+    _updateUvTile(detail) {
+        const tile = this._uvTile;
+        const level = uvLevel(detail.uvIndex);
+        tile.valueLabel.text = level === null ? MISSING_VALUE : String(Math.round(detail.uvIndex));
+        for (const label of tile.details)
+            label.visible = level !== null;
+        if (level === null)
+            return;
+
+        tile.details[0].text = uvLevelText(level);
+        tile.details[1].text = uvAdviceText(level);
+    }
+
+    _updateVisibilityTile(detail) {
+        const tile = this._visibilityTile;
+        tile.valueLabel.text = Number.isFinite(detail.visibility) ? visibilityText(detail.visibility) : MISSING_VALUE;
+        tile.details[0].visible = detail.mistTime !== null;
+        if (detail.mistTime !== null)
+            tile.details[0].text = _('Mist possible from %s').format(detail.mistTime);
+    }
+
+    _updateSunTile(detail) {
+        const tile = this._sunTile;
+        tile.valueLabel.text = `↑ ${detail.sunrise ?? MISSING_TIME}  ↓ ${detail.sunset ?? MISSING_TIME}`;
+        tile.details[0].visible = Number.isFinite(detail.daylightSeconds);
+        if (Number.isFinite(detail.daylightSeconds))
+            tile.details[0].text = daylightText(detail.daylightSeconds);
+    }
+});
