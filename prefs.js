@@ -12,7 +12,7 @@ export default class SkyletPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
         const versionName = this.metadata['version-name'];
-        window.add(new GeneralPage(settings, versionName, this.metadata.donations));
+        window.add(new GeneralPage(settings, versionName, this.metadata.donations ?? {}));
         window.add(new PanelPage(settings));
         window.add(new AboutPage(versionName));
     }
