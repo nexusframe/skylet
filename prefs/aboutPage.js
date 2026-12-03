@@ -8,7 +8,7 @@ import Gtk from 'gi://Gtk';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-function addLinkRow(group, title, subtitle, uri) {
+export function addLinkRow(group, title, subtitle, uri) {
     const row = new Adw.ActionRow({title, subtitle, activatable: true});
     row.add_suffix(new Gtk.Image({icon_name: 'adw-external-link-symbolic'}));
     row.connect('activated', () => new Gtk.UriLauncher({uri}).launch(row.get_root(), null, null));

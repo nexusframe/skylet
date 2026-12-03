@@ -10,6 +10,7 @@ import Gtk from 'gi://Gtk';
 import {gettext as _, ngettext} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {celsiusFromTemperatureDifference, wholeTemperatureDifference} from '../lib/units.js';
+import {addLinkRow} from './aboutPage.js';
 import {LocationDialog} from './locationDialog.js';
 
 const REFRESH_INTERVALS = [15, 30, 60];
@@ -119,5 +120,9 @@ class GeneralPage extends Adw.PreferencesPage {
             REFRESH_INTERVALS,
             settings.get_uint('refresh-interval'),
             value => settings.set_uint('refresh-interval', value));
+
+        const supportGroup = new Adw.PreferencesGroup({title: _('Support')});
+        this.add(supportGroup);
+        addLinkRow(supportGroup, _('Report a problem'), 'github.com/nexusframe/skylet/issues', 'https://github.com/nexusframe/skylet/issues');
     }
 });

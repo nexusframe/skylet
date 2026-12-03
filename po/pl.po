@@ -107,19 +107,19 @@ msgid "Waning crescent"
 msgstr "Ubywający sierp"
 
 #. Translators: Wind speed units: kilometres per hour, metres per second, miles per hour, knots
-#: lib/units.js:33 prefs/generalPage.js:95
+#: lib/units.js:33 prefs/generalPage.js:96
 msgid "km/h"
 msgstr "km/h"
 
-#: lib/units.js:33 prefs/generalPage.js:95
+#: lib/units.js:33 prefs/generalPage.js:96
 msgid "m/s"
 msgstr "m/s"
 
-#: lib/units.js:33 prefs/generalPage.js:95
+#: lib/units.js:33 prefs/generalPage.js:96
 msgid "mph"
 msgstr "mph"
 
-#: lib/units.js:33 prefs/generalPage.js:95
+#: lib/units.js:33 prefs/generalPage.js:96
 msgid "kn"
 msgstr "w"
 
@@ -239,99 +239,107 @@ msgid "Source code"
 msgstr "Kod źródłowy"
 
 #. Translators: %s is the temperature unit symbol, °C or °F
-#: prefs/generalPage.js:47
+#: prefs/generalPage.js:48
 #, javascript-format, python-format
 msgid "Ignore changes under (%s)"
 msgstr "Ignoruj zmiany poniżej (%s)"
 
-#: prefs/generalPage.js:47 prefs/generalPage.js:92
+#: prefs/generalPage.js:48 prefs/generalPage.js:93
 msgid "°F"
 msgstr "°F"
 
 #. Translators: Temperature unit symbols: degrees Celsius and degrees Fahrenheit
-#: prefs/generalPage.js:47 prefs/generalPage.js:92
+#: prefs/generalPage.js:48 prefs/generalPage.js:93
 msgid "°C"
 msgstr "°C"
 
-#: prefs/generalPage.js:66
+#: prefs/generalPage.js:67
 msgid "General"
 msgstr "Ogólne"
 
-#: prefs/generalPage.js:68
+#: prefs/generalPage.js:69
 msgid "Location"
 msgstr "Lokalizacja"
 
-#: prefs/generalPage.js:74 ui/popupMainView.js:348
+#: prefs/generalPage.js:75 ui/popupMainView.js:348
 msgid "No location set"
 msgstr "Nie ustawiono lokalizacji"
 
 #. Translators: Button that opens the location search
-#: prefs/generalPage.js:82
+#: prefs/generalPage.js:83
 msgid "Change…"
 msgstr "Zmień…"
 
-#: prefs/generalPage.js:87
+#: prefs/generalPage.js:88
 msgid "Units"
 msgstr "Jednostki"
 
-#: prefs/generalPage.js:90
+#: prefs/generalPage.js:91
 msgid "Temperature"
 msgstr "Temperatura"
 
-#: prefs/generalPage.js:93
+#: prefs/generalPage.js:94
 msgid "Wind speed"
 msgstr "Prędkość wiatru"
 
-#: prefs/generalPage.js:96
+#: prefs/generalPage.js:97
 msgid "Precipitation"
 msgstr "Opady"
 
 #. Translators: Precipitation units: millimetres and inches
-#: prefs/generalPage.js:98
+#: prefs/generalPage.js:99
 msgid "mm"
 msgstr "mm"
 
-#: prefs/generalPage.js:98
+#: prefs/generalPage.js:99
 msgid "in"
 msgstr "cal"
 
-#: prefs/generalPage.js:100
+#: prefs/generalPage.js:101
 msgid "Compare with yesterday"
 msgstr "Porównanie z wczorajszym dniem"
 
-#: prefs/generalPage.js:103
+#: prefs/generalPage.js:104
 msgid "Show comparison"
 msgstr "Pokaż porównanie"
 
-#: prefs/generalPage.js:107
+#: prefs/generalPage.js:108
 msgid "Compare using"
 msgstr "Porównuj według"
 
 #. Translators: Options for the temperature used in the yesterday comparison: apparent temperature or measured temperature
-#: prefs/generalPage.js:109
+#: prefs/generalPage.js:110
 msgid "Feels like"
 msgstr "Odczuwalna"
 
-#: prefs/generalPage.js:109
+#: prefs/generalPage.js:110
 msgid "Actual"
 msgstr "Rzeczywista"
 
-#: prefs/generalPage.js:113
+#: prefs/generalPage.js:114
 msgid "Data"
 msgstr "Dane"
 
-#: prefs/generalPage.js:116
+#: prefs/generalPage.js:117
 msgid "Refresh every"
 msgstr "Odświeżaj co"
 
 #. Translators: %d is a number of minutes in the refresh interval list
-#: prefs/generalPage.js:118
+#: prefs/generalPage.js:119
 #, javascript-format, python-format
 msgid "%d minute"
 msgid_plural "%d minutes"
 msgstr[0] "%d minuta"
 msgstr[1] "%d minuty"
 msgstr[2] "%d minut"
+
+#: prefs/generalPage.js:124
+msgid "Support"
+msgstr "Wsparcie"
+
+#: prefs/generalPage.js:126
+msgid "Report a problem"
+msgstr "Zgłoś problem"
 
 #: prefs/locationDialog.js:19
 msgid "Change location"
