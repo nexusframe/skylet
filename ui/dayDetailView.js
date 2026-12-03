@@ -29,11 +29,15 @@ function temperatureComparisonText(temperature, base, temperatureUnit) {
         return base === 'yesterday' ? _('About as warm as yesterday') : _('About as warm as today');
     if (temperature.much) {
         if (base === 'yesterday')
+            // Translators: %s is the temperature difference, e.g. 8°
             return (warmer ? _('Much warmer than yesterday (%s)') : _('Much colder than yesterday (%s)')).format(difference);
+        // Translators: %s is the temperature difference, e.g. 8°. Today is the day shown in this view.
         return (warmer ? _('Much warmer than today (%s)') : _('Much colder than today (%s)')).format(difference);
     }
     if (base === 'yesterday')
+        // Translators: %s is the temperature difference, e.g. 3°
         return (warmer ? _('%s warmer than yesterday') : _('%s colder than yesterday')).format(difference);
+    // Translators: %s is the temperature difference, e.g. 3°. Today is the day shown in this view.
     return (warmer ? _('%s warmer than today') : _('%s colder than today')).format(difference);
 }
 
@@ -42,12 +46,15 @@ function pressureTrendText(trend) {
     case 'falling-fast':
         return _('Falling fast');
     case 'falling':
+        // Translators: Air pressure trend
         return _('Falling');
     case 'rising-fast':
         return _('Rising fast');
     case 'rising':
+        // Translators: Air pressure trend
         return _('Rising');
     default:
+        // Translators: Air pressure trend: no change
         return _('Steady');
     }
 }
@@ -55,14 +62,19 @@ function pressureTrendText(trend) {
 function uvLevelText(level) {
     switch (level) {
     case 'low':
+        // Translators: UV index level (0 to 2), not a low temperature
         return _('Low');
     case 'moderate':
+        // Translators: UV index level (3 to 5)
         return _('Moderate');
     case 'high':
+        // Translators: UV index level (6 to 7)
         return _('High');
     case 'very-high':
+        // Translators: UV index level (8 to 10)
         return _('Very high');
     default:
+        // Translators: UV index level (11 or more)
         return _('Extreme');
     }
 }
@@ -84,12 +96,16 @@ function uvAdviceText(level) {
 
 function visibilityText(metres) {
     const kilometres = Math.round(metres / 100) / 10;
-    const number = kilometres < VISIBILITY_DECIMALS_LIMIT_KM ? kilometres.toFixed(1) : String(Math.round(kilometres));
+    const number = kilometres < VISIBILITY_DECIMALS_LIMIT_KM
+        ? kilometres.toLocaleString(undefined, {maximumFractionDigits: 1})
+        : String(Math.round(kilometres));
+    // Translators: %s is the visibility distance, e.g. 12 or 1.5. km is kilometres.
     return _('%s km').format(number);
 }
 
 function daylightText(seconds) {
     const minutes = Math.round(seconds / 60);
+    // Translators: Hours and minutes between sunrise and sunset. h is hours, min is minutes.
     return _('Daylight %d h %d min').format(Math.floor(minutes / 60), minutes % 60);
 }
 
@@ -176,6 +192,7 @@ class DayDetailView extends St.BoxLayout {
     }
 
     _buildTiles() {
+        // Translators: Title of the tile with wind speed and direction
         this._windTile = this._buildTile(_('Wind'), 1);
         this._windArrow = new St.Icon({icon_name: 'go-up-symbolic', icon_size: WIND_ARROW_SIZE, y_align: Clutter.ActorAlign.CENTER});
         this._windArrow.set_pivot_point(0.5, 0.5);
@@ -183,8 +200,10 @@ class DayDetailView extends St.BoxLayout {
 
         this._pressureTile = this._buildTile(_('Pressure'), 1);
         this._humidityTile = this._buildTile(_('Humidity'), 1);
+        // Translators: UV is ultraviolet
         this._uvTile = this._buildTile(_('UV index'), 2);
         this._visibilityTile = this._buildTile(_('Visibility'), 1);
+        // Translators: Title of the tile with sunrise and sunset times
         this._sunTile = this._buildTile(_('Sun'), 1);
 
         const tilePairs = [
@@ -213,7 +232,9 @@ class DayDetailView extends St.BoxLayout {
         if (detail === null)
             return false;
 
-        const dateLabel = dayDateLabel(date);
+        // Translators: GLib.DateTime format of the day detail date, e.g. "Thu 3 Dec"
+        const dateLabel = dayDateLabel(date, _('%a %-d %b'));
+        // Translators: %s is the date, e.g. Thu 3 Dec. The dot separates the two parts.
         this._backLabel.text = detail.isToday ? _('Today · %s').format(dateLabel) : dateLabel;
 
         this._summaryIcon.icon_name = weatherIconName(detail.weatherCode, true);
@@ -243,10 +264,12 @@ class DayDetailView extends St.BoxLayout {
 
         this._windChip.visible = comparison.wind !== null;
         if (comparison.wind !== null)
+            // Translators: Short label: the wind is stronger than on the compared day
             this._windChip.text = comparison.wind === 'windier' ? _('Windier') : _('Calmer wind');
 
         this._rainChip.visible = comparison.rain !== null;
         if (comparison.rain !== null)
+            // Translators: Short label: more rain than on the compared day
             this._rainChip.text = comparison.rain === 'rain-today' ? _('More rain') : _('Less rain');
     }
 
@@ -258,14 +281,17 @@ class DayDetailView extends St.BoxLayout {
         this._windArrow.visible = hasDirection;
         if (hasDirection) {
             this._windArrow.rotation_angle_z = (detail.windDirection + 180) % 360;
+            // Translators: The first %s is a compass point such as NE. The second %s is the gust speed with its unit. The dot separates the two parts.
             tile.details[0].text = _('From %s · gusts %s').format(formatCompassPoint(detail.windDirection, _), gusts);
         } else {
+            // Translators: %s is the gust speed with its unit, e.g. 40 km/h
             tile.details[0].text = _('Gusts %s').format(gusts);
         }
     }
 
     _updatePressureTile(detail) {
         const tile = this._pressureTile;
+        // Translators: %d is the air pressure. hPa is hectopascal.
         tile.valueLabel.text = Number.isFinite(detail.pressure) ? _('%d hPa').format(Math.round(detail.pressure)) : MISSING_VALUE;
         tile.details[0].visible = detail.pressureTrend !== null;
         if (detail.pressureTrend !== null)
@@ -274,9 +300,11 @@ class DayDetailView extends St.BoxLayout {
 
     _updateHumidityTile(detail, temperatureUnit) {
         const tile = this._humidityTile;
-        tile.valueLabel.text = Number.isFinite(detail.humidity) ? `${Math.round(detail.humidity)}%` : MISSING_VALUE;
+        // Translators: %d is a percentage. %% prints the percent sign. Humidity in percent.
+        tile.valueLabel.text = Number.isFinite(detail.humidity) ? _('%d%%').format(Math.round(detail.humidity)) : MISSING_VALUE;
         tile.details[0].visible = Number.isFinite(detail.dewPoint);
         if (Number.isFinite(detail.dewPoint))
+            // Translators: %s is a temperature with its unit symbol
             tile.details[0].text = _('Dew point %s').format(formatTemperature(detail.dewPoint, temperatureUnit));
     }
 
@@ -298,6 +326,7 @@ class DayDetailView extends St.BoxLayout {
         tile.valueLabel.text = Number.isFinite(detail.visibility) ? visibilityText(detail.visibility) : MISSING_VALUE;
         tile.details[0].visible = detail.mistTime !== null;
         if (detail.mistTime !== null)
+            // Translators: %s is a clock time, e.g. 05:30
             tile.details[0].text = _('Mist possible from %s').format(detail.mistTime);
     }
 

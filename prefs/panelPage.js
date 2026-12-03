@@ -35,6 +35,7 @@ class PanelPage extends Adw.PreferencesPage {
 
         const thresholdRow = new Adw.SpinRow({
             title: _('Air quality threshold'),
+            // Translators: AQI is Air Quality Index. Poor is the name of an air quality level, see the level names.
             subtitle: _('European AQI; 60 is the start of Poor'),
             digits: 0,
             snap_to_ticks: true,

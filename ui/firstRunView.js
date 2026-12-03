@@ -89,6 +89,7 @@ class FirstRunView extends St.BoxLayout {
     async _search(query) {
         const cancellable = new Gio.Cancellable();
         this._cancellable = cancellable;
+        // Translators: Shown while the city search runs
         this._setStatus(_('Searching…'));
 
         let places;

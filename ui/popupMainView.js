@@ -34,13 +34,16 @@ const DAY_TRACK_MARGIN = (DAY_DOT_SIZE - DAY_TRACK_HEIGHT) / 2;
 
 function formatAge(ageMinutes) {
     if (ageMinutes === null)
+        // Translators: Shown while the first forecast loads
         return _('Loading…');
     if (ageMinutes < 1)
         return _('Updated just now');
     if (ageMinutes < 60)
+        // Translators: %d is the number of minutes since the last update
         return ngettext('Updated %d min ago', 'Updated %d min ago', ageMinutes).format(ageMinutes);
 
     const hours = Math.floor(ageMinutes / 60);
+    // Translators: %d is the number of hours since the last update. h is hours.
     return ngettext('Updated %d h ago', 'Updated %d h ago', hours).format(hours);
 }
 
@@ -48,11 +51,14 @@ function pressureText(trend) {
     switch (trend) {
     case 'falling':
     case 'falling-fast':
+        // Translators: Air pressure is falling. The arrow points down.
         return _('Pressure ↓');
     case 'rising':
     case 'rising-fast':
+        // Translators: Air pressure is rising. The arrow points up.
         return _('Pressure ↑');
     default:
+        // Translators: Air pressure does not change
         return _('Pressure steady');
     }
 }
@@ -60,20 +66,26 @@ function pressureText(trend) {
 function temperatureComparisonText(temperature, temperatureUnit) {
     const difference = formatTemperatureDifference(temperature.delta, temperatureUnit);
     if (temperature.much)
+        // Translators: %s is the temperature difference, e.g. 8°
         return (temperature.delta > 0 ? _('Much warmer than yesterday (%s)') : _('Much colder than yesterday (%s)')).format(difference);
+    // Translators: %s is the temperature difference, e.g. 3°
     return (temperature.delta > 0 ? _('%s warmer than yesterday') : _('%s colder than yesterday')).format(difference);
 }
 
 function secondaryPhrase(secondary) {
     switch (secondary) {
     case 'windier':
+        // Translators: Short phrase after a dot, e.g. · windier. It compares wind with yesterday.
         return _('windier');
     case 'calmer-wind':
+        // Translators: Short phrase after a dot. It compares wind with yesterday.
         return _('calmer wind');
     case 'rain-today':
+        // Translators: Short phrase after a dot. It compares rain with yesterday.
         return _('rain today');
     case 'dry-today':
     default:
+        // Translators: Short phrase after a dot. It compares rain with yesterday.
         return _('dry today');
     }
 }
@@ -202,6 +214,7 @@ class PopupMainView extends St.BoxLayout {
 
         this._hoursLegend = new St.BoxLayout({style_class: 'skylet-hours-legend'});
         this._hoursLegend.add_child(new St.Widget({style_class: 'skylet-legend-today', y_align: Clutter.ActorAlign.CENTER}));
+        // Translators: Label of today's line in the legend and in the 7-day list
         this._hoursLegend.add_child(new St.Label({text: _('Today'), y_align: Clutter.ActorAlign.CENTER}));
         this._hoursLegend.add_child(new St.Widget({style_class: 'skylet-legend-yesterday', y_align: Clutter.ActorAlign.CENTER}));
         this._hoursLegend.add_child(new St.Label({text: _('Yesterday'), y_align: Clutter.ActorAlign.CENTER}));
@@ -295,6 +308,7 @@ class PopupMainView extends St.BoxLayout {
         moonRow.add_child(this._moonPhaseLabel);
 
         this._moonCard = new St.BoxLayout({vertical: true, style_class: 'skylet-card', x_expand: true});
+        // Translators: Title of the card with the moon phase
         this._moonCard.add_child(new St.Label({style_class: 'skylet-subtitle', text: _('Moon')}));
         this._moonCard.add_child(moonRow);
         this._moonCard.add_child(this._moonLitLabel);
@@ -308,6 +322,7 @@ class PopupMainView extends St.BoxLayout {
     }
 
     _buildFooter() {
+        // Translators: Footer. Open-Meteo and CAMS are data source names. The dot separates them.
         this._footerLabel = new St.Label({style_class: 'skylet-footer', text: _('Weather and air data: Open-Meteo · CAMS'), opacity: FOOTER_OPACITY});
         this.add_child(this._footerLabel);
     }
@@ -327,6 +342,7 @@ class PopupMainView extends St.BoxLayout {
 
         this._reasonLabel.visible = rainReason !== null;
         if (rainReason !== null)
+            // Translators: Shown in the popup when rain starts within 15 minutes. min is minutes.
             this._reasonLabel.text = rainReason === 'now' ? _('Raining now') : _('Rain in 15 min');
 
         this._locationLabel.text = hasLocation ? locationName : _('No location set');
@@ -361,8 +377,11 @@ class PopupMainView extends St.BoxLayout {
         this._moonIcon.gicon = moonIcon;
         this._moonPhaseLabel.text = moonPhaseName(moon.phaseIndex, _);
         this._moonLitLabel.text = moon.phaseIndex === FULL_MOON_PHASE_INDEX
+            // Translators: %d is how much of the moon is lit, in percent. The full moon label shows only this.
             ? _('%d%% lit').format(percent)
+            // Translators: The first %d is how much of the moon is lit, in percent. The second %d is the number of days until the full moon. The dot separates the two parts.
             : ngettext('%d%% lit · full in %d day', '%d%% lit · full in %d days', days).format(percent, days);
+        // Translators: Moon rise and set times. Each %s is a clock time, e.g. Rise 18:42 · Set 06:10. The dot separates the two parts.
         this._moonTimesLabel.text = _('Rise %s · Set %s').format(rise ?? '—', set ?? '—');
     }
 
@@ -389,6 +408,7 @@ class PopupMainView extends St.BoxLayout {
         this._aqiDot.add_style_class_name(this._aqiBandClass);
 
         if (comparison !== null) {
+            // Translators: %d is the European AQI value of yesterday
             const text = comparison.direction === 'better' ? _('Better than yesterday (%d)') : _('Worse than yesterday (%d)');
             this._aqiCompareLabel.text = text.format(comparison.yesterdayAqi);
         }
@@ -401,6 +421,7 @@ class PopupMainView extends St.BoxLayout {
         this._currentIcon.icon_name = weatherIconName(current.weather_code, current.is_day === 1);
         this._temperatureLabel.text = formatTemperature(current.temperature_2m, temperatureUnit);
         this._conditionLabel.text = weatherDescription(current.weather_code, _);
+        // Translators: Apparent temperature, then the day's high (H) and low (L) temperatures. Each %s is a temperature. The dot separates the parts.
         this._feelsLikeLabel.text = _('Feels like %s · H %s L %s').format(
             formatTemperature(current.apparent_temperature, temperatureUnit),
             formatTemperature(high, temperatureUnit),
@@ -410,6 +431,7 @@ class PopupMainView extends St.BoxLayout {
         this._windChip.text = `${windSpeed} ${formatCompassPoint(current.wind_direction_10m, _)}`.trim();
 
         const uvIndex = Number.isFinite(current.uv_index) ? String(Math.round(current.uv_index)) : '--';
+        // Translators: UV is ultraviolet. %s is the UV index number.
         this._uvChip.text = _('UV %s').format(uvIndex);
 
         const trend = pressureTrend(forecast, nowIndex);
@@ -419,6 +441,7 @@ class PopupMainView extends St.BoxLayout {
         const rainWindow = findRainWindow(forecast, nowIndex);
         this._rainHintLabel.visible = rainWindow !== null;
         if (rainWindow !== null)
+            // Translators: The two %s are the start and end clock times of the likely rain, e.g. 14:00–16:00
             this._rainHintLabel.text = _('Rain likely %s–%s').format(rainWindow.start, rainWindow.end);
     }
 
@@ -451,6 +474,7 @@ class PopupMainView extends St.BoxLayout {
             if (hour === undefined)
                 continue;
 
+            // Translators: Label of the current hour in the hourly forecast
             column.timeLabel.text = hour.label ?? _('Now');
             column.icon.icon_name = weatherIconName(hour.weatherCode, hour.isDay);
             column.temperatureLabel.text = formatTemperature(hour.temperature, temperatureUnit);
@@ -466,7 +490,8 @@ class PopupMainView extends St.BoxLayout {
             }
 
             const chance = hour.precipitationProbability;
-            column.chanceLabel.text = chance > 0 ? `${Math.round(chance)}%` : '';
+            // Translators: %d is a percentage. %% prints the percent sign. Chance of rain in percent.
+            column.chanceLabel.text = chance > 0 ? _('%d%%').format(Math.round(chance)) : '';
         }
     }
 
@@ -481,13 +506,15 @@ class PopupMainView extends St.BoxLayout {
                 continue;
 
             row.date = day.date;
+            // Translators: Label of today's line in the legend and in the 7-day list
             row.nameLabel.text = day.label ?? _('Today');
             row.icon.icon_name = weatherIconName(day.weatherCode, true);
             row.lowLabel.text = formatTemperature(day.low, temperatureUnit);
             row.highLabel.text = formatTemperature(day.high, temperatureUnit);
 
             const chance = day.precipitationProbability;
-            row.chanceLabel.text = chance > 0 ? `${Math.round(chance)}%` : '';
+            // Translators: %d is a percentage. %% prints the percent sign. Chance of rain in percent.
+            row.chanceLabel.text = chance > 0 ? _('%d%%').format(Math.round(chance)) : '';
 
             row.segment.visible = day.rangeStart !== null;
             if (day.rangeStart !== null) {

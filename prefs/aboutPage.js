@@ -24,6 +24,7 @@ export const AboutPage = GObject.registerClass(class AboutPage extends Adw.Prefe
         this.add(versionGroup);
 
         const sourcesGroup = new Adw.PreferencesGroup({title: _('Data sources')});
+        // Translators: CC BY 4.0 is a licence name. The dot separates the two parts.
         addLinkRow(sourcesGroup, 'Open-Meteo', _('Weather and air data · CC BY 4.0'), 'https://open-meteo.com/');
         addLinkRow(sourcesGroup, 'CAMS', _('Copernicus Atmosphere Monitoring Service, air quality forecast'),
             'https://atmosphere.copernicus.eu/');
@@ -32,6 +33,7 @@ export const AboutPage = GObject.registerClass(class AboutPage extends Adw.Prefe
         const licenseGroup = new Adw.PreferencesGroup({title: _('License')});
         addLinkRow(licenseGroup, 'GPL-2.0-or-later', _('This program comes with absolutely no warranty.'),
             'https://www.gnu.org/licenses/old-licenses/gpl-2.0.html');
+        // Translators: Label of a link to the source code repository
         addLinkRow(licenseGroup, _('Source code'), 'github.com/nexusframe/skylet', 'https://github.com/nexusframe/skylet');
         this.add(licenseGroup);
     }

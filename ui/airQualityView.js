@@ -104,6 +104,7 @@ class AirQualityView extends St.BoxLayout {
 
         const section = new St.BoxLayout({vertical: true, style_class: 'skylet-section'});
         section.add_child(row);
+        // Translators: AQI is Air Quality Index. European is the name of the scale.
         section.add_child(new St.Label({style_class: 'skylet-subtitle', text: _('European AQI')}));
         section.add_child(this._meaningLabel);
         section.add_child(this._comparisonLabel);
@@ -206,6 +207,7 @@ class AirQualityView extends St.BoxLayout {
         const comparison = compareAqiWithYesterday(airQuality);
         this._comparisonLabel.visible = comparison !== null;
         if (comparison !== null) {
+            // Translators: %d is the European AQI value of yesterday
             const text = comparison.direction === 'better' ? _('Better than yesterday (%d)') : _('Worse than yesterday (%d)');
             this._comparisonLabel.text = text.format(comparison.yesterdayAqi);
         }
@@ -229,6 +231,7 @@ class AirQualityView extends St.BoxLayout {
             if (hour === undefined)
                 continue;
 
+            // Translators: Label of the current hour in the hourly air quality forecast
             column.timeLabel.text = hour.label ?? _('Now');
             column.bar.visible = hour.band !== null;
             column.bandClass = setBandClass(column.bar, column.bandClass, hour.band);
@@ -246,6 +249,7 @@ class AirQualityView extends St.BoxLayout {
             const level = levels[index];
             row.nameLabel.text = POLLUTANT_NAMES[level.key];
             // Translators: a pollutant concentration in micrograms per cubic metre.
+            // Translators: %d is a pollutant concentration. µg/m³ is micrograms per cubic metre.
             row.valueLabel.text = Number.isFinite(level.value) ? _('%d µg/m³').format(Math.round(level.value)) : '—';
             row.dot.visible = level.band !== null;
             row.levelLabel.text = level.band === null ? '—' : aqiBandName(level.band, _);

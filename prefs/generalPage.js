@@ -43,6 +43,7 @@ function addThresholdRow(group, settings) {
         const unit = settings.get_string('temperature-unit');
         row.adjustment.configure(displayValue(settings.get_double('compare-threshold')),
             displayValue(THRESHOLD_MIN_CELSIUS), displayValue(THRESHOLD_MAX_CELSIUS), 1, 1, 0);
+        // Translators: %s is the temperature unit symbol, °C or °F
         row.title = _('Ignore changes under (%s)').format(unit === 'fahrenheit' ? _('°F') : _('°C'));
     };
     updateFromSettings();
@@ -77,6 +78,7 @@ class GeneralPage extends Adw.PreferencesPage {
         updateLocationRow();
         settings.connect('changed::location-name', updateLocationRow);
 
+        // Translators: Button that opens the location search
         const changeButton = new Gtk.Button({label: _('Change…'), valign: Gtk.Align.CENTER});
         changeButton.connect('clicked', () => new LocationDialog(settings, versionName).present(this));
         locationRow.add_suffix(changeButton);
@@ -86,10 +88,13 @@ class GeneralPage extends Adw.PreferencesPage {
         this.add(unitsGroup);
 
         addStringComboRow(unitsGroup, settings, 'temperature-unit', _('Temperature'),
+            // Translators: Temperature unit symbols: degrees Celsius and degrees Fahrenheit
             [_('°C'), _('°F')], ['celsius', 'fahrenheit']);
         addStringComboRow(unitsGroup, settings, 'wind-unit', _('Wind speed'),
+            // Translators: Wind speed units: kilometres per hour, metres per second, miles per hour, knots
             [_('km/h'), _('m/s'), _('mph'), _('kn')], ['kmh', 'ms', 'mph', 'kn']);
         addStringComboRow(unitsGroup, settings, 'precipitation-unit', _('Precipitation'),
+            // Translators: Precipitation units: millimetres and inches
             [_('mm'), _('in')], ['mm', 'inch']);
 
         const compareGroup = new Adw.PreferencesGroup({title: _('Compare with yesterday')});
@@ -100,6 +105,7 @@ class GeneralPage extends Adw.PreferencesPage {
         compareGroup.add(compareSwitch);
 
         const metricRow = addStringComboRow(compareGroup, settings, 'compare-metric', _('Compare using'),
+            // Translators: Options for the temperature used in the yesterday comparison: apparent temperature or measured temperature
             [_('Feels like'), _('Actual')], ['apparent', 'actual']);
         settings.bind('compare-enabled', metricRow, 'sensitive', Gio.SettingsBindFlags.GET);
         addThresholdRow(compareGroup, settings);
@@ -108,6 +114,7 @@ class GeneralPage extends Adw.PreferencesPage {
         this.add(dataGroup);
 
         addComboRow(dataGroup, _('Refresh every'),
+            // Translators: %d is a number of minutes in the refresh interval list
             REFRESH_INTERVALS.map(minutes => ngettext('%d minute', '%d minutes', minutes).format(minutes)),
             REFRESH_INTERVALS,
             settings.get_uint('refresh-interval'),

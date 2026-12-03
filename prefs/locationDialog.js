@@ -91,6 +91,7 @@ class LocationDialog extends Adw.Dialog {
 
         const cancellable = new Gio.Cancellable();
         this._cancellable = cancellable;
+        // Translators: Shown while the city search runs
         this._setStatus(_('Searching…'));
         let places;
         try {
