@@ -6,6 +6,7 @@ import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 
 import {OpenMeteoClient} from '../lib/api.js';
+import {readCache, validCachedForecast, writeCache} from '../lib/cache.js';
 import {locationTimeNow, rainStatus} from '../lib/forecast.js';
 import {moonIconIndex, moonPhase} from '../lib/moon.js';
 
@@ -31,6 +32,8 @@ export class ForecastController {
         this._lastSuccessTime = null;
         this._lastRequestFailed = false;
         this._airRequestFailed = false;
+        this._dataFromCache = false;
+        this._cacheWriteFailed = false;
         this._refreshSourceId = null;
         this._locationSourceId = null;
         this._dotSourceId = null;
@@ -43,6 +46,8 @@ export class ForecastController {
         this._client = new OpenMeteoClient(versionName);
         this._cancellable = new Gio.Cancellable();
 
+        if (this._hasLocation())
+            this._loadCache();
         this._refresh();
         this._scheduleDotCheck();
     }
@@ -50,7 +55,7 @@ export class ForecastController {
     getState() {
         const hasLocation = this._hasLocation();
         const ageSeconds = this._lastSuccessTime === null ? null : secondsSince(this._lastSuccessTime);
-        const stale = ageSeconds !== null && ageSeconds > STALE_SECONDS;
+        const stale = this._dataFromCache || (ageSeconds !== null && ageSeconds > STALE_SECONDS);
 
         const rainReason = this._settings.get_boolean('panel-dot-rain') && this._forecast !== null
             ? rainStatus(this._forecast, locationTimeNow(this._forecast))
@@ -95,6 +100,43 @@ export class ForecastController {
 
         if (this._lastSuccessTime === null || secondsSince(this._lastSuccessTime) > MIN_REQUEST_GAP_SECONDS)
             this._refresh();
+    }
+
+    async _loadCache() {
+        const cancellable = this._cancellable;
+        let cache;
+        try {
+            cache = await readCache(cancellable);
+        } catch (error) {
+            if (!cancellable.is_cancelled())
+                console.warn(`Skylet: reading the cache failed: ${error.message}`);
+            return;
+        }
+
+        if (cancellable.is_cancelled() || this._forecast !== null)
+            return;
+
+        const forecast = validCachedForecast(cache, this._settings.get_double('latitude'), this._settings.get_double('longitude'), Date.now());
+        if (forecast === null)
+            return;
+
+        this._forecast = forecast;
+        this._lastSuccessTime = cache.savedAt;
+        this._dataFromCache = true;
+        this._onChange();
+    }
+
+    async _saveCache(latitude, longitude, forecast, savedAt) {
+        const cancellable = this._cancellable;
+        try {
+            await writeCache({savedAt, latitude, longitude, forecast}, cancellable);
+            this._cacheWriteFailed = false;
+        } catch (error) {
+            if (!cancellable.is_cancelled() && !this._cacheWriteFailed)
+                console.warn(`Skylet: writing the cache failed: ${error.message}`);
+            if (!cancellable.is_cancelled())
+                this._cacheWriteFailed = true;
+        }
     }
 
     _hasLocation() {
@@ -152,6 +194,8 @@ export class ForecastController {
         this._forecast = forecastResult.value;
         this._lastSuccessTime = Date.now();
         this._lastRequestFailed = false;
+        this._dataFromCache = false;
+        this._saveCache(latitude, longitude, this._forecast, this._lastSuccessTime);
         this._scheduleRefresh(this._airRequestFailed ? RETRY_SECONDS : this._settings.get_uint('refresh-interval') * 60);
         this._onChange();
     }
@@ -195,7 +239,7 @@ export class ForecastController {
             });
             break;
         case 'refresh-interval':
-            if (this._lastSuccessTime !== null && !this._lastRequestFailed) {
+            if (this._lastSuccessTime !== null && !this._lastRequestFailed && !this._dataFromCache) {
                 const remainingSeconds = this._settings.get_uint('refresh-interval') * 60 - secondsSince(this._lastRequestTime);
                 this._scheduleRefresh(Math.max(0, Math.ceil(remainingSeconds)));
             }
@@ -233,6 +277,7 @@ export class ForecastController {
         this._lastSuccessTime = null;
         this._lastRequestFailed = false;
         this._airRequestFailed = false;
+        this._dataFromCache = false;
 
         if (this._refreshSourceId !== null) {
             GLib.Source.remove(this._refreshSourceId);
