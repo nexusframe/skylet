@@ -11,7 +11,7 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {formatTemperature} from '../lib/units.js';
-import {weatherIconName} from '../lib/weatherCodes.js';
+import {isClearNight, weatherIconName} from '../lib/weatherCodes.js';
 import {AirQualityView} from './airQualityView.js';
 import {ForecastController} from './forecastController.js';
 import {PopupMainView} from './popupMainView.js';
@@ -89,7 +89,11 @@ class SkyletIndicator extends PanelMenu.Button {
         } else {
             const current = state.forecast.current;
             this._label.text = formatTemperature(current.temperature_2m, state.temperatureUnit);
-            this._icon.icon_name = weatherIconName(current.weather_code, current.is_day === 1);
+            const isDay = current.is_day === 1;
+            if (state.panelMoonIcon && isClearNight(current.weather_code, isDay))
+                this._icon.gicon = this._moonIcons[state.moon.iconIndex];
+            else
+                this._icon.icon_name = weatherIconName(current.weather_code, isDay);
         }
 
         this._box.opacity = state.stale ? STALE_OPACITY : NORMAL_OPACITY;

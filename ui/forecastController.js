@@ -81,6 +81,7 @@ export class ForecastController {
             rainReason,
             panelDot,
             moon,
+            panelMoonIcon: this._settings.get_boolean('panel-moon-icon'),
         };
     }
 
@@ -203,6 +204,7 @@ export class ForecastController {
         case 'aqi-dot-threshold':
         case 'panel-dot-rain':
         case 'panel-dot-aqi':
+        case 'panel-moon-icon':
             this._onChange();
             break;
         }
