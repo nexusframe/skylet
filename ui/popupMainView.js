@@ -124,7 +124,7 @@ class PopupMainView extends St.BoxLayout {
         this._buildCompareSection();
         this._buildNextHoursSection();
         this._buildSevenDaysSection();
-        this._buildCardsSection();
+        this._buildCardsSection(onOpenAirQuality);
         this._buildFooter();
     }
 
@@ -251,7 +251,7 @@ class PopupMainView extends St.BoxLayout {
         this.add_child(this._sevenDaysSection);
     }
 
-    _buildCardsSection() {
+    _buildCardsSection(onOpenAirQuality) {
         const center = Clutter.ActorAlign.CENTER;
         this._aqiBandClass = null;
         this._aqiValueLabel = new St.Label({style_class: 'skylet-aqi-value', y_align: center});
