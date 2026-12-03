@@ -323,7 +323,7 @@ class PopupMainView extends St.BoxLayout {
 
     _buildFooter(onOpenLink) {
         // Translators: Footer. Open-Meteo and CAMS are data source names. The dot separates them.
-        const label = new St.Label({style_class: 'skylet-footer', text: _('Weather and air data: Open-Meteo · CAMS'), opacity: FOOTER_OPACITY});
+        const label = new St.Label({text: _('Weather and air data: Open-Meteo · CAMS'), opacity: FOOTER_OPACITY});
         this._footerLabel = new St.Button({style_class: 'skylet-footer skylet-footer-link', can_focus: true, x_align: Clutter.ActorAlign.CENTER, child: label});
         this._footerLabel.connect('clicked', () => onOpenLink('https://open-meteo.com/'));
         this.add_child(this._footerLabel);

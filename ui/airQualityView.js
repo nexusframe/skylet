@@ -63,7 +63,6 @@ class AirQualityView extends St.BoxLayout {
         this._buildPollutantsSection();
 
         const label = new St.Label({
-            style_class: 'skylet-footer',
             text: _('Air quality: CAMS European Air Quality Forecast via Open-Meteo'),
             opacity: FOOTER_OPACITY,
         });

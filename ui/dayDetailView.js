@@ -126,7 +126,7 @@ class DayDetailView extends St.BoxLayout {
         this._buildChipsRow();
         this._buildTiles();
 
-        const label = new St.Label({style_class: 'skylet-footer', text: _('Weather data: Open-Meteo'), opacity: FOOTER_OPACITY});
+        const label = new St.Label({text: _('Weather data: Open-Meteo'), opacity: FOOTER_OPACITY});
         const footerButton = new St.Button({style_class: 'skylet-footer skylet-footer-link', can_focus: true, x_align: Clutter.ActorAlign.CENTER, child: label});
         footerButton.connect('clicked', () => onOpenLink('https://open-meteo.com/'));
         this.add_child(footerButton);
