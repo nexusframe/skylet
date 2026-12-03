@@ -296,3 +296,8 @@
 .skylet-back-button:focus {
     box-shadow: inset 0 0 0 2px rgba(120, 174, 237, 0.8);
 }
+
+.skylet-day-button:focus,
+.skylet-back-button:focus {
+    background-color: rgba(127, 127, 127, 0.1);
+}
