@@ -7,7 +7,7 @@ import GObject from 'gi://GObject';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
-import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {gettext as _, pgettext} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {compareDays} from '../lib/compare.js';
 import {dayDateLabel, dayDetail, uvLevel} from '../lib/forecast.js';
@@ -31,13 +31,13 @@ function temperatureComparisonText(temperature, base, temperatureUnit) {
         if (base === 'yesterday')
             // Translators: %s is the temperature difference, e.g. 8°
             return (warmer ? _('Much warmer than yesterday (%s)') : _('Much colder than yesterday (%s)')).format(difference);
-        // Translators: %s is the temperature difference, e.g. 8°. Today is the day shown in this view.
+        // Translators: %s is the temperature difference, e.g. 8°. The view shows tomorrow; today is the current day.
         return (warmer ? _('Much warmer than today (%s)') : _('Much colder than today (%s)')).format(difference);
     }
     if (base === 'yesterday')
         // Translators: %s is the temperature difference, e.g. 3°
         return (warmer ? _('%s warmer than yesterday') : _('%s colder than yesterday')).format(difference);
-    // Translators: %s is the temperature difference, e.g. 3°. Today is the day shown in this view.
+    // Translators: %s is the temperature difference, e.g. 3°. The view shows tomorrow; today is the current day.
     return (warmer ? _('%s warmer than today') : _('%s colder than today')).format(difference);
 }
 
@@ -63,19 +63,19 @@ function uvLevelText(level) {
     switch (level) {
     case 'low':
         // Translators: UV index level (0 to 2), not a low temperature
-        return _('Low');
+        return pgettext('UV index level', 'Low');
     case 'moderate':
         // Translators: UV index level (3 to 5)
-        return _('Moderate');
+        return pgettext('UV index level', 'Moderate');
     case 'high':
         // Translators: UV index level (6 to 7)
-        return _('High');
+        return pgettext('UV index level', 'High');
     case 'very-high':
         // Translators: UV index level (8 to 10)
-        return _('Very high');
+        return pgettext('UV index level', 'Very high');
     default:
         // Translators: UV index level (11 or more)
-        return _('Extreme');
+        return pgettext('UV index level', 'Extreme');
     }
 }
 
@@ -97,7 +97,7 @@ function uvAdviceText(level) {
 function visibilityText(metres) {
     const kilometres = Math.round(metres / 100) / 10;
     const number = kilometres < VISIBILITY_DECIMALS_LIMIT_KM
-        ? kilometres.toLocaleString(undefined, {maximumFractionDigits: 1})
+        ? kilometres.toLocaleString(undefined, {minimumFractionDigits: 1, maximumFractionDigits: 1})
         : String(Math.round(kilometres));
     // Translators: %s is the visibility distance, e.g. 12 or 1.5. km is kilometres.
     return _('%s km').format(number);
