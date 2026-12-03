@@ -63,7 +63,7 @@ function addThresholdRow(group, settings) {
 
 export const GeneralPage = GObject.registerClass(
 class GeneralPage extends Adw.PreferencesPage {
-    constructor(settings, versionName) {
+    constructor(settings, versionName, donations) {
         super({title: _('General'), icon_name: 'preferences-system-symbolic'});
 
         const locationGroup = new Adw.PreferencesGroup({title: _('Location')});
@@ -123,6 +123,9 @@ class GeneralPage extends Adw.PreferencesPage {
 
         const supportGroup = new Adw.PreferencesGroup({title: _('Support')});
         this.add(supportGroup);
+        // Translators: Subtitle of the donation links
+        addLinkRow(supportGroup, 'Buy Me a Coffee', _('Support the development'), `https://buymeacoffee.com/${donations.buymeacoffee}`);
+        addLinkRow(supportGroup, 'Ko-fi', _('Support the development'), `https://ko-fi.com/${donations.kofi}`);
         addLinkRow(supportGroup, _('Report a problem'), 'github.com/nexusframe/skylet/issues', 'https://github.com/nexusframe/skylet/issues');
     }
 });

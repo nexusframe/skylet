@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Skylet 0.1\n"
 "Report-Msgid-Bugs-To: https://github.com/nexusframe/skylet/issues\n"
-"POT-Creation-Date: 2026-12-03 16:59+0100\n"
+"POT-Creation-Date: 2026-12-03 17:07+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -335,7 +335,12 @@ msgstr[1] ""
 msgid "Support"
 msgstr ""
 
-#: prefs/generalPage.js:126
+#. Translators: Subtitle of the donation links
+#: prefs/generalPage.js:127 prefs/generalPage.js:128
+msgid "Support the development"
+msgstr ""
+
+#: prefs/generalPage.js:129
 msgid "Report a problem"
 msgstr ""
 
