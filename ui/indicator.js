@@ -8,6 +8,7 @@ import GObject from 'gi://GObject';
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
 
+import {ensureActorVisibleInScrollView} from 'resource:///org/gnome/shell/misc/animationUtils.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
@@ -72,11 +73,22 @@ class SkyletIndicator extends PanelMenu.Button {
         this._dayDetailView.visible = false;
         const viewItem = new PopupMenu.PopupBaseMenuItem({activate: false, hover: false, can_focus: false});
         viewItem.track_hover = false;
-        viewItem.add_child(this._firstRunView);
-        viewItem.add_child(this._view);
-        viewItem.add_child(this._airQualityView);
-        viewItem.add_child(this._dayDetailView);
+        const viewsBox = new St.BoxLayout({vertical: true});
+        viewsBox.add_child(this._firstRunView);
+        viewsBox.add_child(this._view);
+        viewsBox.add_child(this._airQualityView);
+        viewsBox.add_child(this._dayDetailView);
+        this._scrollView = new St.ScrollView({
+            hscrollbar_policy: St.PolicyType.NEVER,
+            vscrollbar_policy: St.PolicyType.AUTOMATIC,
+            overlay_scrollbars: true,
+            clip_to_allocation: true,
+            child: viewsBox,
+        });
+        viewItem.add_child(this._scrollView);
         this.menu.addMenuItem(viewItem);
+
+        this._keyFocusChangedId = global.stage.connect('notify::key-focus', () => this._scrollToKeyFocus());
 
         this._menuOpenChangedId = this.menu.connect('open-state-changed', (_menu, isOpen) => {
             if (!isOpen) {
@@ -104,12 +116,23 @@ class SkyletIndicator extends PanelMenu.Button {
         });
     }
 
+    _scrollToKeyFocus() {
+        const focus = global.stage.key_focus;
+        if (focus !== null && focus !== this._scrollView && this._scrollView.contains(focus))
+            ensureActorVisibleInScrollView(this._scrollView, focus);
+    }
+
+    _scrollToTop() {
+        this._scrollView.vadjustment.value = 0;
+    }
+
     _showMainView() {
         this._airQualityView.visible = false;
         this._dayDetailView.visible = false;
         this._view.visible = this._hasLocation;
         this._firstRunView.visible = !this._hasLocation;
         this._detailDate = null;
+        this._scrollToTop();
     }
 
     _showDayDetailView(date) {
@@ -120,6 +143,7 @@ class SkyletIndicator extends PanelMenu.Button {
         }
         this._view.visible = false;
         this._dayDetailView.visible = true;
+        this._scrollToTop();
         this._dayDetailView.focusBackButton();
     }
 
@@ -152,6 +176,7 @@ class SkyletIndicator extends PanelMenu.Button {
     _showAirQualityView() {
         this._view.visible = false;
         this._airQualityView.visible = true;
+        this._scrollToTop();
         this._airQualityView.focusBackButton();
     }
 
@@ -216,6 +241,8 @@ class SkyletIndicator extends PanelMenu.Button {
             this._focusSourceId = null;
         }
 
+        global.stage.disconnect(this._keyFocusChangedId);
+        this._keyFocusChangedId = null;
         this.menu.disconnect(this._menuOpenChangedId);
         this._menuOpenChangedId = null;
 
@@ -223,6 +250,7 @@ class SkyletIndicator extends PanelMenu.Button {
         this._controller = null;
 
         this._moonIcons = null;
+        this._scrollView = null;
         this._view = null;
         this._firstRunView = null;
         this._settings = null;
