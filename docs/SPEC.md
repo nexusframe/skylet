@@ -169,7 +169,7 @@ Debounce typing by 300 ms. Remove the previous debounce source before you create
 
 ### 3.4 Moon
 - **Phase and illumination: compute locally.** Synodic month = 29.530588853 days, reference new moon 2000-01-06 18:14 UTC. Age = days since reference mod synodic month. Illumination = (1 − cos(2π · age / synodic)) / 2. Eight phase names by age. Error is up to about ±0.6 day, so round "full in N days" to whole days.
-- Moonrise/moonset: from `daily` (`moonrise`, `moonset`, local ISO time). A day without a rise or a set may give `null` (not tested). Show "—" for `null`.
+- Moonrise/moonset: from `daily` (`moonrise`, `moonset`, local ISO time). A day without a rise or a set gives `null` (tested on 2026-12-03: Kraków, moonrise of 2026-12-02). Show "—" for `null`.
 - Hemisphere: mirror the drawing for southern latitudes.
 
 ### 3.5 Weather codes (WMO) → icon + text
