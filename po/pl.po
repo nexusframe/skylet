@@ -1,0 +1,866 @@
+# Polish translations for Skylet.
+# Copyright (C) 2026 nexusframe
+# This file is distributed under the same license as the Skylet project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Skylet 0.1\n"
+"Report-Msgid-Bugs-To: https://github.com/nexusframe/skylet/issues\n"
+"POT-Creation-Date: 2026-12-03 16:59+0100\n"
+"PO-Revision-Date: 2026-12-03 18:00+0100\n"
+"Last-Translator: nexusframe\n"
+"Language: pl\n"
+"Language-Team: Polish\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.10.3\n"
+
+#. Translators: European AQI level name (0 to 20)
+#: lib/airQuality.js:29
+msgid "Good"
+msgstr "Dobra"
+
+#. Translators: European AQI level name (20 to 40). It describes air quality.
+#: lib/airQuality.js:32
+msgid "Fair"
+msgstr "Dostateczna"
+
+#. Translators: European AQI level name (40 to 60)
+#: lib/airQuality.js:35
+msgid "Moderate"
+msgstr "Umiarkowana"
+
+#. Translators: European AQI level name (60 to 80). It describes air quality.
+#: lib/airQuality.js:38
+msgid "Poor"
+msgstr "Zła"
+
+#. Translators: European AQI level name (80 to 100)
+#: lib/airQuality.js:41
+msgid "Very poor"
+msgstr "Bardzo zła"
+
+#. Translators: European AQI level name (above 100)
+#: lib/airQuality.js:44
+msgid "Extremely poor"
+msgstr "Ekstremalnie zła"
+
+#: lib/airQuality.js:51
+msgid "Air quality is good. Enjoy outdoor activities."
+msgstr "Jakość powietrza jest dobra. Możesz bez obaw przebywać na zewnątrz."
+
+#: lib/airQuality.js:53
+msgid "Air quality is fair. Enjoy outdoor activities."
+msgstr "Jakość powietrza jest dostateczna. Możesz przebywać na zewnątrz."
+
+#: lib/airQuality.js:55
+msgid "Sensitive people should reduce intense outdoor activity."
+msgstr "Osoby wrażliwe powinny ograniczyć intensywną aktywność na zewnątrz."
+
+#: lib/airQuality.js:57
+msgid "Reduce intense outdoor activity if you have symptoms."
+msgstr "Jeśli masz objawy, ogranicz intensywną aktywność na zewnątrz."
+
+#: lib/airQuality.js:59
+msgid "Reduce outdoor activity. Sensitive people should avoid it."
+msgstr "Ogranicz aktywność na zewnątrz. Osoby wrażliwe powinny jej unikać."
+
+#: lib/airQuality.js:61
+msgid "Avoid outdoor activity."
+msgstr "Unikaj aktywności na zewnątrz."
+
+#: lib/moon.js:86
+msgid "New moon"
+msgstr "Nów"
+
+#: lib/moon.js:88
+msgid "Waxing crescent"
+msgstr "Przybywający sierp"
+
+#. Translators: Moon phase: half of the moon is lit, growing
+#: lib/moon.js:91
+msgid "First quarter"
+msgstr "Pierwsza kwadra"
+
+#: lib/moon.js:93
+msgid "Waxing gibbous"
+msgstr "Przybywający garb"
+
+#: lib/moon.js:95
+msgid "Full moon"
+msgstr "Pełnia"
+
+#: lib/moon.js:97
+msgid "Waning gibbous"
+msgstr "Ubywający garb"
+
+#. Translators: Moon phase: half of the moon is lit, shrinking
+#: lib/moon.js:100
+msgid "Last quarter"
+msgstr "Ostatnia kwadra"
+
+#: lib/moon.js:102
+msgid "Waning crescent"
+msgstr "Ubywający sierp"
+
+#. Translators: Wind speed units: kilometres per hour, metres per second, miles per hour, knots
+#: lib/units.js:33 prefs/generalPage.js:95
+msgid "km/h"
+msgstr "km/h"
+
+#: lib/units.js:33 prefs/generalPage.js:95
+msgid "m/s"
+msgstr "m/s"
+
+#: lib/units.js:33 prefs/generalPage.js:95
+msgid "mph"
+msgstr "mph"
+
+#: lib/units.js:33 prefs/generalPage.js:95
+msgid "kn"
+msgstr "w"
+
+#. Translators: Compass points for the wind direction: north, north-east, east, south-east, south, south-west, west,
+#. north-west. Use short forms.
+#: lib/units.js:42
+msgid "N"
+msgstr "Pn"
+
+#: lib/units.js:42
+msgid "NE"
+msgstr "Pn-Wsch"
+
+#: lib/units.js:42
+msgid "E"
+msgstr "Wsch"
+
+#: lib/units.js:42
+msgid "SE"
+msgstr "Pd-Wsch"
+
+#: lib/units.js:42
+msgid "S"
+msgstr "Pd"
+
+#: lib/units.js:42
+msgid "SW"
+msgstr "Pd-Zach"
+
+#: lib/units.js:42
+msgid "W"
+msgstr "Zach"
+
+#: lib/units.js:42
+msgid "NW"
+msgstr "Pn-Zach"
+
+#: lib/weatherCodes.js:21
+msgid "Clear"
+msgstr "Bezchmurnie"
+
+#: lib/weatherCodes.js:23
+msgid "Mainly clear"
+msgstr "Małe zachmurzenie"
+
+#: lib/weatherCodes.js:25
+msgid "Partly cloudy"
+msgstr "Częściowe zachmurzenie"
+
+#: lib/weatherCodes.js:27
+msgid "Overcast"
+msgstr "Pochmurno"
+
+#. Translators: Weather condition name
+#: lib/weatherCodes.js:30
+msgid "Fog"
+msgstr "Mgła"
+
+#: lib/weatherCodes.js:32
+msgid "Drizzle"
+msgstr "Mżawka"
+
+#. Translators: Weather condition name, e.g. Rain
+#: lib/weatherCodes.js:35
+msgid "Rain"
+msgstr "Deszcz"
+
+#. Translators: Weather condition name: short rain that starts and stops
+#: lib/weatherCodes.js:38
+msgid "Showers"
+msgstr "Przelotne opady"
+
+#: lib/weatherCodes.js:40
+msgid "Snow"
+msgstr "Śnieg"
+
+#: lib/weatherCodes.js:42
+msgid "Thunderstorm"
+msgstr "Burza"
+
+#: lib/weatherCodes.js:43
+msgid "Unknown"
+msgstr "Nieznane"
+
+#: prefs/aboutPage.js:20
+msgid "About"
+msgstr "O programie"
+
+#: prefs/aboutPage.js:23
+msgid "Version"
+msgstr "Wersja"
+
+#: prefs/aboutPage.js:26
+msgid "Data sources"
+msgstr "Źródła danych"
+
+#. Translators: CC BY 4.0 is a licence name. The dot separates the two parts.
+#: prefs/aboutPage.js:28
+msgid "Weather and air data · CC BY 4.0"
+msgstr "Dane o pogodzie i powietrzu · CC BY 4.0"
+
+#: prefs/aboutPage.js:29
+msgid "Copernicus Atmosphere Monitoring Service, air quality forecast"
+msgstr "Copernicus Atmosphere Monitoring Service, prognoza jakości powietrza"
+
+#: prefs/aboutPage.js:33
+msgid "License"
+msgstr "Licencja"
+
+#: prefs/aboutPage.js:34
+msgid "This program comes with absolutely no warranty."
+msgstr "Ten program rozpowszechniany jest bez jakiejkolwiek gwarancji."
+
+#. Translators: Label of a link to the source code repository
+#: prefs/aboutPage.js:37
+msgid "Source code"
+msgstr "Kod źródłowy"
+
+#. Translators: %s is the temperature unit symbol, °C or °F
+#: prefs/generalPage.js:47
+#, javascript-format, python-format
+msgid "Ignore changes under (%s)"
+msgstr "Ignoruj zmiany poniżej (%s)"
+
+#: prefs/generalPage.js:47 prefs/generalPage.js:92
+msgid "°F"
+msgstr "°F"
+
+#. Translators: Temperature unit symbols: degrees Celsius and degrees Fahrenheit
+#: prefs/generalPage.js:47 prefs/generalPage.js:92
+msgid "°C"
+msgstr "°C"
+
+#: prefs/generalPage.js:66
+msgid "General"
+msgstr "Ogólne"
+
+#: prefs/generalPage.js:68
+msgid "Location"
+msgstr "Lokalizacja"
+
+#: prefs/generalPage.js:74 ui/popupMainView.js:348
+msgid "No location set"
+msgstr "Nie ustawiono lokalizacji"
+
+#. Translators: Button that opens the location search
+#: prefs/generalPage.js:82
+msgid "Change…"
+msgstr "Zmień…"
+
+#: prefs/generalPage.js:87
+msgid "Units"
+msgstr "Jednostki"
+
+#: prefs/generalPage.js:90
+msgid "Temperature"
+msgstr "Temperatura"
+
+#: prefs/generalPage.js:93
+msgid "Wind speed"
+msgstr "Prędkość wiatru"
+
+#: prefs/generalPage.js:96
+msgid "Precipitation"
+msgstr "Opady"
+
+#. Translators: Precipitation units: millimetres and inches
+#: prefs/generalPage.js:98
+msgid "mm"
+msgstr "mm"
+
+#: prefs/generalPage.js:98
+msgid "in"
+msgstr "cal"
+
+#: prefs/generalPage.js:100
+msgid "Compare with yesterday"
+msgstr "Porównanie z wczorajszym dniem"
+
+#: prefs/generalPage.js:103
+msgid "Show comparison"
+msgstr "Pokaż porównanie"
+
+#: prefs/generalPage.js:107
+msgid "Compare using"
+msgstr "Porównuj według"
+
+#. Translators: Options for the temperature used in the yesterday comparison: apparent temperature or measured temperature
+#: prefs/generalPage.js:109
+msgid "Feels like"
+msgstr "Odczuwalna"
+
+#: prefs/generalPage.js:109
+msgid "Actual"
+msgstr "Rzeczywista"
+
+#: prefs/generalPage.js:113
+msgid "Data"
+msgstr "Dane"
+
+#: prefs/generalPage.js:116
+msgid "Refresh every"
+msgstr "Odświeżaj co"
+
+#. Translators: %d is a number of minutes in the refresh interval list
+#: prefs/generalPage.js:118
+#, javascript-format, python-format
+msgid "%d minute"
+msgid_plural "%d minutes"
+msgstr[0] "%d minuta"
+msgstr[1] "%d minuty"
+msgstr[2] "%d minut"
+
+#: prefs/locationDialog.js:19
+msgid "Change location"
+msgstr "Zmień lokalizację"
+
+#: prefs/locationDialog.js:38 ui/firstRunView.js:34
+msgid "City name"
+msgstr "Nazwa miejscowości"
+
+#: prefs/locationDialog.js:51 ui/firstRunView.js:48
+msgid "Your coordinates are only sent to Open-Meteo to fetch forecasts. No account, no API key."
+msgstr "Współrzędne są wysyłane tylko do Open-Meteo w celu pobrania prognoz. Bez konta, bez klucza API."
+
+#. Translators: Shown while the city search runs
+#: prefs/locationDialog.js:95 ui/firstRunView.js:93
+msgid "Searching…"
+msgstr "Wyszukiwanie…"
+
+#: prefs/locationDialog.js:103 ui/firstRunView.js:103
+msgid "Couldn't search. Check the network."
+msgstr "Nie udało się wyszukać. Sprawdź połączenie z siecią."
+
+#: prefs/locationDialog.js:109 ui/firstRunView.js:111
+msgid "No places found"
+msgstr "Nie znaleziono miejsc"
+
+#: prefs/panelPage.js:26
+msgid "Panel"
+msgstr "Panel"
+
+#: prefs/panelPage.js:28
+msgid "Status dot"
+msgstr "Kropka stanu"
+
+#: prefs/panelPage.js:31
+msgid "Rain dot"
+msgstr "Kropka deszczu"
+
+#: prefs/panelPage.js:32
+msgid "Blue dot when it rains now or within 15 minutes"
+msgstr "Niebieska kropka, gdy pada deszcz teraz lub w ciągu 15 minut"
+
+#: prefs/panelPage.js:33
+msgid "Air quality dot"
+msgstr "Kropka jakości powietrza"
+
+#: prefs/panelPage.js:34
+msgid "Orange dot when the air quality reaches the threshold"
+msgstr "Pomarańczowa kropka, gdy jakość powietrza osiągnie próg"
+
+#: prefs/panelPage.js:37
+msgid "Air quality threshold"
+msgstr "Próg jakości powietrza"
+
+#. Translators: AQI is Air Quality Index. Poor is the name of an air quality level, see the level names.
+#: prefs/panelPage.js:39
+msgid "European AQI; 60 is the start of Poor"
+msgstr "Europejski indeks AQI; od 60 jakość jest zła"
+
+#: prefs/panelPage.js:53
+msgid "Night"
+msgstr "Noc"
+
+#: prefs/panelPage.js:56
+msgid "Moon phase at clear night"
+msgstr "Faza Księżyca w bezchmurną noc"
+
+#: prefs/panelPage.js:57
+msgid "Show the moon phase as the panel icon"
+msgstr "Pokaż fazę Księżyca jako ikonę w panelu"
+
+#: ui/airQualityView.js:54 ui/popupMainView.js:281
+msgid "Air data unavailable"
+msgstr "Dane o powietrzu niedostępne"
+
+#: ui/airQualityView.js:67
+msgid "Air quality: CAMS European Air Quality Forecast via Open-Meteo"
+msgstr "Jakość powietrza: CAMS European Air Quality Forecast przez Open-Meteo"
+
+#: ui/airQualityView.js:76 ui/popupMainView.js:289
+msgid "Air quality"
+msgstr "Jakość powietrza"
+
+#. Translators: AQI is Air Quality Index. European is the name of the scale.
+#: ui/airQualityView.js:108
+msgid "European AQI"
+msgstr "Europejski indeks AQI"
+
+#: ui/airQualityView.js:155
+msgid "Next 12 hours"
+msgstr "Następne 12 godzin"
+
+#: ui/airQualityView.js:182
+msgid "Pollutants"
+msgstr "Zanieczyszczenia"
+
+#. Translators: %d is the European AQI value of yesterday
+#: ui/airQualityView.js:211 ui/popupMainView.js:412
+#, javascript-format, python-format
+msgid "Better than yesterday (%d)"
+msgstr "Lepiej niż wczoraj (%d)"
+
+#: ui/airQualityView.js:211 ui/popupMainView.js:412
+#, javascript-format, python-format
+msgid "Worse than yesterday (%d)"
+msgstr "Gorzej niż wczoraj (%d)"
+
+#. Translators: Label of the current hour in the hourly air quality forecast
+#. Translators: Label of the current hour in the hourly forecast
+#: ui/airQualityView.js:235 ui/popupMainView.js:478
+msgid "Now"
+msgstr "Teraz"
+
+#. Translators: a pollutant concentration in micrograms per cubic metre.
+#. Translators: %d is a pollutant concentration. µg/m³ is micrograms per cubic metre.
+#: ui/airQualityView.js:253
+#, javascript-format, python-format
+msgid "%d µg/m³"
+msgstr "%d µg/m³"
+
+#: ui/dayDetailView.js:29
+msgid "About as warm as yesterday"
+msgstr "Podobnie ciepło jak wczoraj"
+
+#: ui/dayDetailView.js:29
+msgid "About as warm as today"
+msgstr "Podobnie ciepło jak dziś"
+
+#. Translators: %s is the temperature difference, e.g. 8°
+#: ui/dayDetailView.js:33 ui/popupMainView.js:70
+#, javascript-format, python-format
+msgid "Much warmer than yesterday (%s)"
+msgstr "Znacznie cieplej niż wczoraj (%s)"
+
+#: ui/dayDetailView.js:33 ui/popupMainView.js:70
+#, javascript-format, python-format
+msgid "Much colder than yesterday (%s)"
+msgstr "Znacznie chłodniej niż wczoraj (%s)"
+
+#. Translators: %s is the temperature difference, e.g. 8°. The view shows tomorrow; today is the current day.
+#: ui/dayDetailView.js:35
+#, javascript-format, python-format
+msgid "Much warmer than today (%s)"
+msgstr "Znacznie cieplej niż dziś (%s)"
+
+#: ui/dayDetailView.js:35
+#, javascript-format, python-format
+msgid "Much colder than today (%s)"
+msgstr "Znacznie chłodniej niż dziś (%s)"
+
+#. Translators: %s is the temperature difference, e.g. 3°
+#: ui/dayDetailView.js:39 ui/popupMainView.js:72
+#, javascript-format, python-format
+msgid "%s warmer than yesterday"
+msgstr "O %s cieplej niż wczoraj"
+
+#: ui/dayDetailView.js:39 ui/popupMainView.js:72
+#, javascript-format, python-format
+msgid "%s colder than yesterday"
+msgstr "O %s chłodniej niż wczoraj"
+
+#. Translators: %s is the temperature difference, e.g. 3°. The view shows tomorrow; today is the current day.
+#: ui/dayDetailView.js:41
+#, javascript-format, python-format
+msgid "%s warmer than today"
+msgstr "O %s cieplej niż dziś"
+
+#: ui/dayDetailView.js:41
+#, javascript-format, python-format
+msgid "%s colder than today"
+msgstr "O %s chłodniej niż dziś"
+
+#: ui/dayDetailView.js:47
+msgid "Falling fast"
+msgstr "Szybko spada"
+
+#. Translators: Air pressure trend
+#: ui/dayDetailView.js:50
+msgid "Falling"
+msgstr "Spada"
+
+#: ui/dayDetailView.js:52
+msgid "Rising fast"
+msgstr "Szybko rośnie"
+
+#. Translators: Air pressure trend
+#: ui/dayDetailView.js:55
+msgid "Rising"
+msgstr "Rośnie"
+
+#. Translators: Air pressure trend: no change
+#: ui/dayDetailView.js:58
+msgid "Steady"
+msgstr "Bez zmian"
+
+#. Translators: UV index level (0 to 2), not a low temperature
+#: ui/dayDetailView.js:66
+msgctxt "UV index level"
+msgid "Low"
+msgstr "Niski"
+
+#. Translators: UV index level (3 to 5)
+#: ui/dayDetailView.js:69
+msgctxt "UV index level"
+msgid "Moderate"
+msgstr "Umiarkowany"
+
+#. Translators: UV index level (6 to 7)
+#: ui/dayDetailView.js:72
+msgctxt "UV index level"
+msgid "High"
+msgstr "Wysoki"
+
+#. Translators: UV index level (8 to 10)
+#: ui/dayDetailView.js:75
+msgctxt "UV index level"
+msgid "Very high"
+msgstr "Bardzo wysoki"
+
+#. Translators: UV index level (11 or more)
+#: ui/dayDetailView.js:78
+msgctxt "UV index level"
+msgid "Extreme"
+msgstr "Ekstremalny"
+
+#: ui/dayDetailView.js:85
+msgid "No protection needed"
+msgstr "Ochrona niepotrzebna"
+
+#: ui/dayDetailView.js:87
+msgid "Use sunscreen and a hat"
+msgstr "Użyj kremu z filtrem i nakrycia głowy"
+
+#: ui/dayDetailView.js:89
+msgid "Seek shade at midday"
+msgstr "W południe szukaj cienia"
+
+#: ui/dayDetailView.js:91
+msgid "Avoid the midday sun"
+msgstr "Unikaj południowego słońca"
+
+#: ui/dayDetailView.js:93
+msgid "Stay out of the sun"
+msgstr "Nie przebywaj na słońcu"
+
+#. Translators: %s is the visibility distance, e.g. 12 or 1.5. km is kilometres.
+#: ui/dayDetailView.js:103
+#, javascript-format, python-format
+msgid "%s km"
+msgstr "%s km"
+
+#. Translators: Hours and minutes between sunrise and sunset. h is hours, min is minutes.
+#: ui/dayDetailView.js:109
+#, javascript-format, python-format
+msgid "Daylight %d h %d min"
+msgstr "Dzień trwa %d h %d min"
+
+#: ui/dayDetailView.js:129
+msgid "Weather data: Open-Meteo"
+msgstr "Dane o pogodzie: Open-Meteo"
+
+#. Translators: Title of the tile with wind speed and direction
+#: ui/dayDetailView.js:196
+msgid "Wind"
+msgstr "Wiatr"
+
+#: ui/dayDetailView.js:201
+msgid "Pressure"
+msgstr "Ciśnienie"
+
+#: ui/dayDetailView.js:202
+msgid "Humidity"
+msgstr "Wilgotność"
+
+#. Translators: UV is ultraviolet
+#: ui/dayDetailView.js:204
+msgid "UV index"
+msgstr "Indeks UV"
+
+#: ui/dayDetailView.js:205
+msgid "Visibility"
+msgstr "Widoczność"
+
+#. Translators: Title of the tile with sunrise and sunset times
+#: ui/dayDetailView.js:207
+msgid "Sun"
+msgstr "Słońce"
+
+#. Translators: GLib.DateTime format of the day detail date, e.g. "Thu 3 Dec"
+#: ui/dayDetailView.js:236
+#, javascript-format, python-format
+msgid "%a %-d %b"
+msgstr "%a %-d %b"
+
+#. Translators: %s is the date, e.g. Thu 3 Dec. The dot separates the two parts.
+#: ui/dayDetailView.js:238
+#, javascript-format, python-format
+msgid "Today · %s"
+msgstr "Dziś · %s"
+
+#. Translators: Short label: the wind is stronger than on the compared day
+#: ui/dayDetailView.js:268
+msgid "Windier"
+msgstr "Silniejszy wiatr"
+
+#: ui/dayDetailView.js:268
+msgid "Calmer wind"
+msgstr "Słabszy wiatr"
+
+#. Translators: Short label: more rain than on the compared day
+#: ui/dayDetailView.js:273
+msgid "More rain"
+msgstr "Więcej deszczu"
+
+#: ui/dayDetailView.js:273
+msgid "Less rain"
+msgstr "Mniej deszczu"
+
+#. Translators: The first %s is a compass point such as NE. The second %s is the gust speed with its unit. The dot
+#. separates the two parts.
+#: ui/dayDetailView.js:285
+#, javascript-format, python-format
+msgid "From %s · gusts %s"
+msgstr "Kierunek %s · porywy %s"
+
+#. Translators: %s is the gust speed with its unit, e.g. 40 km/h
+#: ui/dayDetailView.js:288
+#, javascript-format, python-format
+msgid "Gusts %s"
+msgstr "Porywy %s"
+
+#. Translators: %d is the air pressure. hPa is hectopascal.
+#: ui/dayDetailView.js:295
+#, javascript-format, python-format
+msgid "%d hPa"
+msgstr "%d hPa"
+
+#. Translators: %d is a percentage. %% prints the percent sign. Humidity in percent.
+#. Translators: %d is a percentage. %% prints the percent sign. Chance of rain in percent.
+#: ui/dayDetailView.js:304 ui/popupMainView.js:494 ui/popupMainView.js:517
+#, javascript-format, python-format
+msgid "%d%%"
+msgstr "%d%%"
+
+#. Translators: %s is a temperature with its unit symbol
+#: ui/dayDetailView.js:308
+#, javascript-format, python-format
+msgid "Dew point %s"
+msgstr "Punkt rosy %s"
+
+#. Translators: %s is a clock time, e.g. 05:30
+#: ui/dayDetailView.js:330
+#, javascript-format, python-format
+msgid "Mist possible from %s"
+msgstr "Możliwa mgła od %s"
+
+#: ui/firstRunView.js:29
+msgid "Where should Skylet look?"
+msgstr "Gdzie Skylet ma szukać?"
+
+#: ui/firstRunView.js:30
+msgid "Search for a city to see its weather."
+msgstr "Wyszukaj miejscowość, aby zobaczyć jej pogodę."
+
+#. Translators: Shown while the first forecast loads
+#: ui/popupMainView.js:38
+msgid "Loading…"
+msgstr "Wczytywanie…"
+
+#: ui/popupMainView.js:40
+msgid "Updated just now"
+msgstr "Zaktualizowano przed chwilą"
+
+#. Translators: %d is the number of minutes since the last update
+#: ui/popupMainView.js:43
+#, javascript-format, python-format
+msgid "Updated %d min ago"
+msgid_plural "Updated %d min ago"
+msgstr[0] "Zaktualizowano %d min temu"
+msgstr[1] "Zaktualizowano %d min temu"
+msgstr[2] "Zaktualizowano %d min temu"
+
+#. Translators: %d is the number of hours since the last update. h is hours.
+#: ui/popupMainView.js:47
+#, javascript-format, python-format
+msgid "Updated %d h ago"
+msgid_plural "Updated %d h ago"
+msgstr[0] "Zaktualizowano %d h temu"
+msgstr[1] "Zaktualizowano %d h temu"
+msgstr[2] "Zaktualizowano %d h temu"
+
+#. Translators: Air pressure is falling. The arrow points down.
+#: ui/popupMainView.js:55
+msgid "Pressure ↓"
+msgstr "Ciśnienie ↓"
+
+#. Translators: Air pressure is rising. The arrow points up.
+#: ui/popupMainView.js:59
+msgid "Pressure ↑"
+msgstr "Ciśnienie ↑"
+
+#. Translators: Air pressure does not change
+#: ui/popupMainView.js:62
+msgid "Pressure steady"
+msgstr "Ciśnienie bez zmian"
+
+#. Translators: Short phrase after a dot, e.g. · windier. It compares wind with yesterday.
+#: ui/popupMainView.js:79
+msgid "windier"
+msgstr "silniejszy wiatr"
+
+#. Translators: Short phrase after a dot. It compares wind with yesterday.
+#: ui/popupMainView.js:82
+msgid "calmer wind"
+msgstr "słabszy wiatr"
+
+#. Translators: Short phrase after a dot. It compares rain with yesterday.
+#: ui/popupMainView.js:85
+msgid "rain today"
+msgstr "dziś deszcz"
+
+#. Translators: Short phrase after a dot. It compares rain with yesterday.
+#: ui/popupMainView.js:89
+msgid "dry today"
+msgstr "dziś sucho"
+
+#: ui/popupMainView.js:96
+msgid "Windier than yesterday"
+msgstr "Silniejszy wiatr niż wczoraj"
+
+#: ui/popupMainView.js:98
+msgid "Calmer wind than yesterday"
+msgstr "Słabszy wiatr niż wczoraj"
+
+#: ui/popupMainView.js:100
+msgid "Rain today"
+msgstr "Dziś deszcz"
+
+#: ui/popupMainView.js:102
+msgid "Dry today"
+msgstr "Dziś sucho"
+
+#: ui/popupMainView.js:104
+msgid "About the same as yesterday"
+msgstr "Podobnie jak wczoraj"
+
+#: ui/popupMainView.js:118
+msgid "Couldn't update"
+msgstr "Nie udało się zaktualizować"
+
+#: ui/popupMainView.js:128
+msgid "Preferences"
+msgstr "Preferencje"
+
+#. Translators: Label of today's line in the legend and in the 7-day list
+#: ui/popupMainView.js:218 ui/popupMainView.js:510
+msgid "Today"
+msgstr "Dziś"
+
+#: ui/popupMainView.js:220
+msgid "Yesterday"
+msgstr "Wczoraj"
+
+#: ui/popupMainView.js:223
+msgid "Next hours"
+msgstr "Najbliższe godziny"
+
+#: ui/popupMainView.js:269
+msgid "7 days"
+msgstr "7 dni"
+
+#. Translators: Title of the card with the moon phase
+#: ui/popupMainView.js:312
+msgid "Moon"
+msgstr "Księżyc"
+
+#. Translators: Footer. Open-Meteo and CAMS are data source names. The dot separates them.
+#: ui/popupMainView.js:326
+msgid "Weather and air data: Open-Meteo · CAMS"
+msgstr "Dane o pogodzie i powietrzu: Open-Meteo · CAMS"
+
+#. Translators: Shown in the popup when rain starts within 15 minutes. min is minutes.
+#: ui/popupMainView.js:346
+msgid "Raining now"
+msgstr "Teraz pada deszcz"
+
+#: ui/popupMainView.js:346
+msgid "Rain in 15 min"
+msgstr "Deszcz za 15 min"
+
+#. Translators: %d is how much of the moon is lit, in percent. The full moon label shows only this.
+#: ui/popupMainView.js:381
+#, javascript-format, python-format
+msgid "%d%% lit"
+msgstr "%d%% oświetlone"
+
+#. Translators: The first %d is how much of the moon is lit, in percent. The second %d is the number of days until the full
+#. moon. The dot separates the two parts.
+#: ui/popupMainView.js:383
+#, javascript-format, python-format
+msgid "%d%% lit · full in %d day"
+msgid_plural "%d%% lit · full in %d days"
+msgstr[0] "%d%% oświetlone · pełnia za %d dzień"
+msgstr[1] "%d%% oświetlone · pełnia za %d dni"
+msgstr[2] "%d%% oświetlone · pełnia za %d dni"
+
+#. Translators: Moon rise and set times. Each %s is a clock time, e.g. Rise 18:42 · Set 06:10. The dot separates the two
+#. parts.
+#: ui/popupMainView.js:385
+#, javascript-format, python-format
+msgid "Rise %s · Set %s"
+msgstr "Wschód %s · Zachód %s"
+
+#. Translators: Apparent temperature, then the day's high (H) and low (L) temperatures. Each %s is a temperature. The dot
+#. separates the parts.
+#: ui/popupMainView.js:425
+#, javascript-format, python-format
+msgid "Feels like %s · H %s L %s"
+msgstr "Odczuwalna %s · maks. %s, min. %s"
+
+#. Translators: UV is ultraviolet. %s is the UV index number.
+#: ui/popupMainView.js:435
+#, javascript-format, python-format
+msgid "UV %s"
+msgstr "UV %s"
+
+#. Translators: The two %s are the start and end clock times of the likely rain, e.g. 14:00–16:00
+#: ui/popupMainView.js:445
+#, javascript-format, python-format
+msgid "Rain likely %s–%s"
+msgstr "Prawdopodobny deszcz %s–%s"
+
