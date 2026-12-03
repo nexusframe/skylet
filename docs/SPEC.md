@@ -168,7 +168,7 @@ Attribution to Open-Meteo (CC BY 4.0) and to CAMS (Copernicus Atmosphere Monitor
 Debounce typing by 300 ms. Remove the previous debounce source before you create a new one. Store name, admin1, country, latitude, longitude.
 
 ### 3.4 Moon
-- **Phase and illumination: compute locally.** Synodic month = 29.530588853 days, reference new moon 2000-01-06 18:14 UTC. Age = days since reference mod synodic month. Illumination = (1 − cos(2π · age / synodic)) / 2. Eight phase names by age. Error is up to about ±0.6 day, so round "full in N days" to whole days.
+- **Phase and illumination: compute locally.** Use the Meeus "Astronomical Algorithms" ch. 48 low-precision method. Compute the phase angle i from the mean elongation, the Sun anomaly and the Moon anomaly, with 6 correction terms. Lit share k = (1 + cos i) / 2. Elongation E = 180 − i. Use E for the phase name: new, quarter and full moon each get a window of ±1 mean day (360 / 29.530588853 degrees); the other four names fill the gaps. Find "full in N days" by iteration: start from the mean estimate, correct it twice, round to whole days. Reason: the mean-synodic model was up to about 1 day (10 points of lit share) off near the quarters (owner test 2026-12-03).
 - Moonrise/moonset: from `daily` (`moonrise`, `moonset`, local ISO time). A day without a rise or a set gives `null` (tested on 2026-12-03: Kraków, moonrise of 2026-12-02). Show "—" for `null`.
 - Hemisphere: mirror the drawing for southern latitudes.
 
