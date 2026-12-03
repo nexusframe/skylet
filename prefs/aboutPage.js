@@ -26,6 +26,8 @@ export const AboutPage = GObject.registerClass(class AboutPage extends Adw.Prefe
         const sourcesGroup = new Adw.PreferencesGroup({title: _('Data sources')});
         // Translators: CC BY 4.0 is a licence name. The dot separates the two parts.
         addLinkRow(sourcesGroup, 'Open-Meteo', _('Weather and air data · CC BY 4.0'), 'https://open-meteo.com/');
+        // Translators: Subtitle of the link to the data licence
+        addLinkRow(sourcesGroup, 'CC BY 4.0', _('Licence of the Open-Meteo data'), 'https://creativecommons.org/licenses/by/4.0/');
         addLinkRow(sourcesGroup, 'CAMS', _('Copernicus Atmosphere Monitoring Service, air quality forecast'),
             'https://atmosphere.copernicus.eu/');
         this.add(sourcesGroup);

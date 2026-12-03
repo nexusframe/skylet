@@ -192,6 +192,15 @@
     background-color: rgba(127, 127, 127, 0.2);
 }
 
+.skylet-footer-link {
+    padding: 2px 8px;
+    border-radius: 8px;
+}
+
+.skylet-footer-link:hover {
+    background-color: rgba(127, 127, 127, 0.2);
+}
+
 .skylet-aqi-marker {
     background-color: #ffffff;
     border-color: rgba(0, 0, 0, 0.5);
@@ -293,12 +302,14 @@
 
 .skylet-card-button:focus,
 .skylet-day-button:focus,
-.skylet-back-button:focus {
+.skylet-back-button:focus,
+.skylet-footer-link:focus {
     box-shadow: inset 0 0 0 2px rgba(120, 174, 237, 0.8);
 }
 
 .skylet-day-button:focus,
-.skylet-back-button:focus {
+.skylet-back-button:focus,
+.skylet-footer-link:focus {
     background-color: rgba(127, 127, 127, 0.1);
 }
 

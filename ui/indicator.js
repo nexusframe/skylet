@@ -51,7 +51,8 @@ class SkyletIndicator extends PanelMenu.Button {
         this._view = new PopupMainView(() => {
             this.menu.close();
             openPreferences();
-        }, () => this._showAirQualityView(), date => this._showDayDetailView(date));
+        }, () => this._showAirQualityView(), date => this._showDayDetailView(date),
+            uri => this._openLink(uri));
         this._hasLocation = this._settings.get_string('location-name') !== '';
         this._firstRunView = new FirstRunView(
             (query, cancellable) => this._controller.searchPlaces(query, cancellable),
@@ -64,10 +65,10 @@ class SkyletIndicator extends PanelMenu.Button {
         this._airQualityView = new AirQualityView(() => {
             this._showMainView();
             this._view.focusAirCard();
-        });
+        }, uri => this._openLink(uri));
         this._airQualityView.visible = false;
         this._detailDate = null;
-        this._dayDetailView = new DayDetailView(() => this._closeDayDetail());
+        this._dayDetailView = new DayDetailView(() => this._closeDayDetail(), uri => this._openLink(uri));
         this._dayDetailView.visible = false;
         const viewItem = new PopupMenu.PopupBaseMenuItem({activate: false, hover: false, can_focus: false});
         viewItem.track_hover = false;
@@ -120,6 +121,15 @@ class SkyletIndicator extends PanelMenu.Button {
         this._view.visible = false;
         this._dayDetailView.visible = true;
         this._dayDetailView.focusBackButton();
+    }
+
+    _openLink(uri) {
+        this.menu.close();
+        try {
+            Gio.AppInfo.launch_default_for_uri(uri, global.create_app_launch_context(0, -1));
+        } catch (error) {
+            console.warn(`Skylet: cannot open link: ${error.message}`);
+        }
     }
 
     _closeDayDetail() {

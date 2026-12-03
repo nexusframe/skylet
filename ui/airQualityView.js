@@ -46,7 +46,7 @@ function setBandClass(actor, previousClass, band) {
 
 export const AirQualityView = GObject.registerClass(
 class AirQualityView extends St.BoxLayout {
-    constructor(onBack) {
+    constructor(onBack, onOpenLink) {
         super({vertical: true, style_class: 'skylet-popup'});
 
         this.add_child(this._buildBackButton(onBack));
@@ -62,11 +62,13 @@ class AirQualityView extends St.BoxLayout {
         this._buildNextHoursSection();
         this._buildPollutantsSection();
 
-        this._footerLabel = new St.Label({
+        const label = new St.Label({
             style_class: 'skylet-footer',
             text: _('Air quality: CAMS European Air Quality Forecast via Open-Meteo'),
             opacity: FOOTER_OPACITY,
         });
+        this._footerLabel = new St.Button({style_class: 'skylet-footer skylet-footer-link', can_focus: true, x_align: Clutter.ActorAlign.CENTER, child: label});
+        this._footerLabel.connect('clicked', () => onOpenLink('https://open-meteo.com/'));
         this._content.add_child(this._footerLabel);
     }
 

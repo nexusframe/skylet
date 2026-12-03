@@ -107,7 +107,7 @@ function secondaryComparisonText(secondary) {
 
 export const PopupMainView = GObject.registerClass(
 class PopupMainView extends St.BoxLayout {
-    constructor(onOpenPreferences, onOpenAirQuality, onOpenDay) {
+    constructor(onOpenPreferences, onOpenAirQuality, onOpenDay, onOpenLink) {
         super({vertical: true, style_class: 'skylet-popup'});
 
         this._reasonLabel = new St.Label({style_class: 'skylet-reason'});
@@ -141,7 +141,7 @@ class PopupMainView extends St.BoxLayout {
         this._buildNextHoursSection();
         this._buildSevenDaysSection(onOpenDay);
         this._buildCardsSection(onOpenAirQuality);
-        this._buildFooter();
+        this._buildFooter(onOpenLink);
     }
 
     _buildCurrentSection() {
@@ -321,9 +321,11 @@ class PopupMainView extends St.BoxLayout {
         this.add_child(this._cardsSection);
     }
 
-    _buildFooter() {
+    _buildFooter(onOpenLink) {
         // Translators: Footer. Open-Meteo and CAMS are data source names. The dot separates them.
-        this._footerLabel = new St.Label({style_class: 'skylet-footer', text: _('Weather and air data: Open-Meteo · CAMS'), opacity: FOOTER_OPACITY});
+        const label = new St.Label({style_class: 'skylet-footer', text: _('Weather and air data: Open-Meteo · CAMS'), opacity: FOOTER_OPACITY});
+        this._footerLabel = new St.Button({style_class: 'skylet-footer skylet-footer-link', can_focus: true, x_align: Clutter.ActorAlign.CENTER, child: label});
+        this._footerLabel.connect('clicked', () => onOpenLink('https://open-meteo.com/'));
         this.add_child(this._footerLabel);
     }
 
