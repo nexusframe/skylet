@@ -3,6 +3,7 @@
 // and can maintain this code.
 
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
@@ -10,10 +11,12 @@ import Clutter from 'gi://Clutter';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {savePlace} from '../lib/api.js';
 import {formatTemperature} from '../lib/units.js';
 import {isClearNight, weatherIconName} from '../lib/weatherCodes.js';
 import {AirQualityView} from './airQualityView.js';
 import {DayDetailView} from './dayDetailView.js';
+import {FirstRunView} from './firstRunView.js';
 import {ForecastController} from './forecastController.js';
 import {PopupMainView} from './popupMainView.js';
 
@@ -25,6 +28,9 @@ export const SkyletIndicator = GObject.registerClass(
 class SkyletIndicator extends PanelMenu.Button {
     constructor(settings, versionName, extensionDir, openPreferences) {
         super(0.0, 'Skylet');
+
+        this._settings = settings;
+        this._focusSourceId = null;
 
         const iconsDir = extensionDir.get_child('icons');
         this._moonIcons = [];
@@ -46,6 +52,15 @@ class SkyletIndicator extends PanelMenu.Button {
             this.menu.close();
             openPreferences();
         }, () => this._showAirQualityView(), date => this._showDayDetailView(date));
+        this._hasLocation = this._settings.get_string('location-name') !== '';
+        this._firstRunView = new FirstRunView(
+            (query, cancellable) => this._controller.searchPlaces(query, cancellable),
+            place => {
+                savePlace(this._settings, place);
+                this.menu.actor.grab_key_focus();
+            }
+        );
+        this._firstRunView.visible = false;
         this._airQualityView = new AirQualityView(() => {
             this._showMainView();
             this._view.focusAirCard();
@@ -56,6 +71,7 @@ class SkyletIndicator extends PanelMenu.Button {
         this._dayDetailView.visible = false;
         const viewItem = new PopupMenu.PopupBaseMenuItem({activate: false, hover: false, can_focus: false});
         viewItem.track_hover = false;
+        viewItem.add_child(this._firstRunView);
         viewItem.add_child(this._view);
         viewItem.add_child(this._airQualityView);
         viewItem.add_child(this._dayDetailView);
@@ -68,16 +84,30 @@ class SkyletIndicator extends PanelMenu.Button {
             }
             this._controller.popupOpened();
             this._updateDisplay();
+            if (this._firstRunView.visible)
+                this._focusSearchWhenIdle();
         });
 
         this._controller = new ForecastController(settings, versionName, () => this._updateDisplay());
+        this._showMainView();
         this._updateDisplay();
+    }
+
+    _focusSearchWhenIdle() {
+        if (this._focusSourceId !== null)
+            GLib.Source.remove(this._focusSourceId);
+        this._focusSourceId = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            this._focusSourceId = null;
+            this._firstRunView.focusSearch();
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     _showMainView() {
         this._airQualityView.visible = false;
         this._dayDetailView.visible = false;
-        this._view.visible = true;
+        this._view.visible = this._hasLocation;
+        this._firstRunView.visible = !this._hasLocation;
         this._detailDate = null;
     }
 
@@ -117,6 +147,12 @@ class SkyletIndicator extends PanelMenu.Button {
 
     _updateDisplay() {
         const state = this._controller.getState();
+
+        const hasLocation = state.locationName !== '';
+        if (hasLocation !== this._hasLocation) {
+            this._hasLocation = hasLocation;
+            this._showMainView();
+        }
 
         if (state.forecast === null) {
             this._label.text = '--';
@@ -165,6 +201,11 @@ class SkyletIndicator extends PanelMenu.Button {
     }
 
     destroy() {
+        if (this._focusSourceId !== null) {
+            GLib.Source.remove(this._focusSourceId);
+            this._focusSourceId = null;
+        }
+
         this.menu.disconnect(this._menuOpenChangedId);
         this._menuOpenChangedId = null;
 
@@ -173,6 +214,8 @@ class SkyletIndicator extends PanelMenu.Button {
 
         this._moonIcons = null;
         this._view = null;
+        this._firstRunView = null;
+        this._settings = null;
         this._airQualityView = null;
         this._dayDetailView = null;
         this._box = null;

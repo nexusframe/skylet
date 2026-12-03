@@ -301,3 +301,29 @@
 .skylet-back-button:focus {
     background-color: rgba(127, 127, 127, 0.1);
 }
+
+.skylet-first-run {
+    spacing: 8px;
+}
+
+.skylet-search-entry {
+    margin-top: 4px;
+}
+
+.skylet-place-button {
+    padding: 8px;
+    border-radius: 8px;
+}
+
+.skylet-place-button:hover {
+    background-color: rgba(127, 127, 127, 0.2);
+}
+
+.skylet-place-button:focus {
+    box-shadow: inset 0 0 0 2px rgba(120, 174, 237, 0.8);
+    background-color: rgba(127, 127, 127, 0.1);
+}
+
+.skylet-search-note {
+    margin-top: 6px;
+}

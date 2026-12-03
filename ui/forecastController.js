@@ -85,6 +85,10 @@ export class ForecastController {
         };
     }
 
+    searchPlaces(query, cancellable) {
+        return this._client.searchPlaces(query, cancellable);
+    }
+
     popupOpened() {
         if (!this._hasLocation())
             return;
