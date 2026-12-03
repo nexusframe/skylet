@@ -134,6 +134,14 @@
     spacing: 8px;
 }
 
+.skylet-moon-row {
+    spacing: 8px;
+}
+
+.skylet-moon-phase {
+    font-weight: 600;
+}
+
 .skylet-aqi-value {
     font-size: 2em;
     font-weight: 600;

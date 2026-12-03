@@ -4,18 +4,22 @@
 
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
+import Pango from 'gi://Pango';
 import St from 'gi://St';
 
 import {gettext as _, ngettext} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {aqiBandName, europeanAqiBand} from '../lib/airQuality.js';
 import {compareAqiWithYesterday, compareWithYesterday} from '../lib/compare.js';
-import {findNowIndex, findRainWindow, nextHours, pressureTrend, sevenDays, todayHighLow} from '../lib/forecast.js';
+import {findNowIndex, findRainWindow, nextHours, pressureTrend, sevenDays, todayHighLow, todayMoonTimes} from '../lib/forecast.js';
+import {moonPhaseName} from '../lib/moon.js';
 import {formatCompassPoint, formatTemperature, formatTemperatureDifference, formatWindSpeed} from '../lib/units.js';
 import {weatherDescription, weatherIconName} from '../lib/weatherCodes.js';
 
 const CURRENT_ICON_SIZE = 64;
 const HOUR_ICON_SIZE = 24;
+const MOON_ICON_SIZE = 32;
+const FULL_MOON_PHASE_INDEX = 4;
 const HOUR_COLUMN_COUNT = 8;
 const HOUR_BAR_MAX_HEIGHT = 40;
 const FOOTER_OPACITY = 180;
@@ -274,8 +278,29 @@ class PopupMainView extends St.BoxLayout {
         this._airCard = new St.Button({style_class: 'skylet-card skylet-card-button', x_expand: true, can_focus: true, child: airCardContent});
         this._airCard.connect('clicked', () => onOpenAirQuality());
 
+        this._moonIcon = new St.Icon({icon_size: MOON_ICON_SIZE, y_align: center});
+        this._moonPhaseLabel = new St.Label({style_class: 'skylet-moon-phase', y_align: center});
+        this._moonLitLabel = new St.Label({style_class: 'skylet-subtitle'});
+        this._moonTimesLabel = new St.Label({style_class: 'skylet-subtitle'});
+        for (const label of [this._moonLitLabel, this._moonTimesLabel]) {
+            label.clutter_text.line_wrap = true;
+            label.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
+        }
+
+        const moonRow = new St.BoxLayout({style_class: 'skylet-moon-row'});
+        moonRow.add_child(this._moonIcon);
+        moonRow.add_child(this._moonPhaseLabel);
+
+        this._moonCard = new St.BoxLayout({vertical: true, style_class: 'skylet-card', x_expand: true});
+        this._moonCard.add_child(new St.Label({style_class: 'skylet-subtitle', text: _('Moon')}));
+        this._moonCard.add_child(moonRow);
+        this._moonCard.add_child(this._moonLitLabel);
+        this._moonCard.add_child(this._moonTimesLabel);
+
         this._cardsSection = new St.BoxLayout({style_class: 'skylet-section skylet-cards'});
+        this._cardsSection.layout_manager.homogeneous = true;
         this._cardsSection.add_child(this._airCard);
+        this._cardsSection.add_child(this._moonCard);
         this.add_child(this._cardsSection);
     }
 
@@ -288,7 +313,7 @@ class PopupMainView extends St.BoxLayout {
         this._airCard.grab_key_focus();
     }
 
-    update({rainReason, locationName, ageMinutes, showUpdateError, forecast, airQuality, temperatureUnit, windUnit, compareEnabled, compareMetric, compareThreshold}) {
+    update({rainReason, locationName, ageMinutes, showUpdateError, forecast, airQuality, temperatureUnit, windUnit, compareEnabled, compareMetric, compareThreshold, moon, moonIcon}) {
         const hasLocation = locationName !== '';
 
         this._reasonLabel.visible = rainReason !== null;
@@ -315,7 +340,21 @@ class PopupMainView extends St.BoxLayout {
             this._updateNextHoursSection(forecast, nowIndex, temperatureUnit, compareEnabled);
             this._updateSevenDaysSection(forecast, temperatureUnit);
             this._updateAirCard(airQuality);
+            this._updateMoonCard(forecast, moon, moonIcon);
         }
+    }
+
+    _updateMoonCard(forecast, moon, moonIcon) {
+        const percent = Math.round(moon.illumination * 100);
+        const days = moon.daysToFull;
+        const {rise, set} = todayMoonTimes(forecast);
+
+        this._moonIcon.gicon = moonIcon;
+        this._moonPhaseLabel.text = moonPhaseName(moon.phaseIndex, _);
+        this._moonLitLabel.text = moon.phaseIndex === FULL_MOON_PHASE_INDEX
+            ? _('%d%% lit').format(percent)
+            : ngettext('%d%% lit · full in %d day', '%d%% lit · full in %d days', days).format(percent, days);
+        this._moonTimesLabel.text = _('Rise %s · Set %s').format(rise ?? '—', set ?? '—');
     }
 
     _updateAirCard(airQuality) {

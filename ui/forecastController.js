@@ -7,6 +7,7 @@ import Gio from 'gi://Gio';
 
 import {OpenMeteoClient} from '../lib/api.js';
 import {locationTimeNow, rainStatus} from '../lib/forecast.js';
+import {moonIconIndex, moonPhase} from '../lib/moon.js';
 
 const MIN_REQUEST_GAP_SECONDS = 600;
 const RETRY_SECONDS = 600;
@@ -62,6 +63,9 @@ export class ForecastController {
         else if (aqiDot)
             panelDot = 'aqi';
 
+        const phase = moonPhase(Date.now() / 1000);
+        const moon = {...phase, iconIndex: moonIconIndex(phase.phaseIndex, this._settings.get_double('latitude'))};
+
         return {
             locationName: this._settings.get_string('location-name'),
             temperatureUnit: this._settings.get_string('temperature-unit'),
@@ -76,6 +80,7 @@ export class ForecastController {
             showUpdateError: hasLocation && (this._lastRequestFailed || stale),
             rainReason,
             panelDot,
+            moon,
         };
     }
 

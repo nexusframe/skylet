@@ -2,6 +2,7 @@
 // Do NOT upload to extensions.gnome.org (EGO) unless you understand JavaScript
 // and can maintain this code.
 
+import Gio from 'gi://Gio';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
@@ -17,11 +18,17 @@ import {PopupMainView} from './popupMainView.js';
 
 const STALE_OPACITY = 128;
 const NORMAL_OPACITY = 255;
+const MOON_ICON_COUNT = 8;
 
 export const SkyletIndicator = GObject.registerClass(
 class SkyletIndicator extends PanelMenu.Button {
-    constructor(settings, versionName, openPreferences) {
+    constructor(settings, versionName, extensionDir, openPreferences) {
         super(0.0, 'Skylet');
+
+        const iconsDir = extensionDir.get_child('icons');
+        this._moonIcons = [];
+        for (let index = 0; index < MOON_ICON_COUNT; index++)
+            this._moonIcons.push(new Gio.FileIcon({file: iconsDir.get_child(`moon-${index}.svg`)}));
 
         this._icon = new St.Icon({style_class: 'system-status-icon'});
         this._label = new St.Label({y_align: Clutter.ActorAlign.CENTER});
@@ -101,6 +108,8 @@ class SkyletIndicator extends PanelMenu.Button {
             compareEnabled: state.compareEnabled,
             compareMetric: state.compareMetric,
             compareThreshold: state.compareThreshold,
+            moon: state.moon,
+            moonIcon: this._moonIcons[state.moon.iconIndex],
         });
         this._airQualityView.update(state.airQuality);
     }
@@ -121,6 +130,7 @@ class SkyletIndicator extends PanelMenu.Button {
         this._controller.destroy();
         this._controller = null;
 
+        this._moonIcons = null;
         this._view = null;
         this._airQualityView = null;
         this._box = null;
