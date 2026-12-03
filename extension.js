@@ -10,7 +10,9 @@ import {SkyletIndicator} from './ui/indicator.js';
 export default class SkyletExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
-        this._indicator = new SkyletIndicator(this._settings, this.metadata['version-name'], this.dir, () => this.openPreferences());
+        this._indicator = new SkyletIndicator(this._settings, this.metadata['version-name'], this.dir, () => {
+            this.openPreferences().catch(error => console.warn(`Skylet: cannot open the preferences: ${error.message}`));
+        });
         Main.panel.addToStatusArea(this.uuid, this._indicator, 0, 'right');
     }
 
