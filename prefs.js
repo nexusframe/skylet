@@ -11,8 +11,9 @@ import {PanelPage} from './prefs/panelPage.js';
 export default class SkyletPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
-        window.add(new GeneralPage(settings));
+        const versionName = this.metadata['version-name'];
+        window.add(new GeneralPage(settings, versionName));
         window.add(new PanelPage(settings));
-        window.add(new AboutPage(this.metadata['version-name']));
+        window.add(new AboutPage(versionName));
     }
 }
