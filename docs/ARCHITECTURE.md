@@ -132,7 +132,7 @@ flowchart TB
 | `ui/forecastController.js` | Timers, requests, retries, cache, data state, setting changes. `getState()` returns one object with everything the views need. | Creates no widgets. |
 | `ui/popupMainView.js` | Main popup: rain line, current conditions, comparison line, next hours with ghost bars, 7 days, Air and Moon cards, footer. | Calls no API. |
 | `ui/firstRunView.js` | Location search in the popup when no place is set. | Writes no settings (the indicator calls `savePlace()`). |
-| `ui/airQualityView.js` | AQI number, band, scale with marker, 12 hourly bars, pollutant rows. | — |
+| `ui/airQualityView.js` | AQI number, band, scale with marker and band names, 12 hourly bars, pollutant rows. | — |
 | `ui/dayDetailView.js` | One day: comparison chips and six tiles (wind, pressure, humidity, UV, visibility, sun). | — |
 | `lib/api.js` | Builds the three requests, checks the response shape, converts places. `savePlace()`. | Keeps no state except the Soup session. |
 | `lib/cache.js` | Reads and writes `forecast.json`. Rejects a cache with another version, other coordinates or an age over 24 h. | — |

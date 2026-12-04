@@ -26,12 +26,12 @@ msgstr "Dobra"
 #. Translators: European AQI level name (20 to 40). It describes air quality.
 #: lib/airQuality.js:32
 msgid "Fair"
-msgstr "Dostateczna"
+msgstr "Niezła"
 
 #. Translators: European AQI level name (40 to 60)
 #: lib/airQuality.js:35
 msgid "Moderate"
-msgstr "Umiarkowana"
+msgstr "Średnia"
 
 #. Translators: European AQI level name (60 to 80). It describes air quality.
 #: lib/airQuality.js:38
@@ -46,7 +46,7 @@ msgstr "Bardzo zła"
 #. Translators: European AQI level name (above 100)
 #: lib/airQuality.js:44
 msgid "Extremely poor"
-msgstr "Ekstremalnie zła"
+msgstr "Skrajnie zła"
 
 #: lib/airQuality.js:51
 msgid "Air quality is good. Enjoy outdoor activities."

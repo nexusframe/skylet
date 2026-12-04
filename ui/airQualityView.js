@@ -128,8 +128,21 @@ class AirQualityView extends St.BoxLayout {
         this._marker = new St.Widget({style_class: 'skylet-aqi-marker'});
         scale.add_child(this._marker);
 
+        const bandNames = new St.BoxLayout();
+        for (const band of SCALE_BAND_CLASSES) {
+            const nameLabel = new St.Label({
+                style_class: 'skylet-aqi-scale-name',
+                style: `width: ${SCALE_BAND_WIDTH}px;`,
+                text: aqiBandName(band, _),
+            });
+            nameLabel.clutter_text.line_wrap = true;
+            nameLabel.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
+            bandNames.add_child(nameLabel);
+        }
+
         this._scaleSection = new St.BoxLayout({vertical: true, style_class: 'skylet-section'});
         this._scaleSection.add_child(scale);
+        this._scaleSection.add_child(bandNames);
         this._content.add_child(this._scaleSection);
     }
 
