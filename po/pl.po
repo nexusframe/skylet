@@ -442,9 +442,27 @@ msgstr "Europejski indeks AQI"
 msgid "Next 12 hours"
 msgstr "Następne 12 godzin"
 
-#: ui/airQualityView.js:184
+#: ui/airQualityView.js:224
 msgid "Pollutants"
 msgstr "Zanieczyszczenia"
+
+#. Translators: long name of PM2.5
+#: ui/airQualityView.js:38
+msgid "Fine particles"
+msgstr "Drobny pył"
+
+#. Translators: long name of PM10
+#: ui/airQualityView.js:40
+msgid "Coarse particles"
+msgstr "Gruby pył"
+
+#: ui/airQualityView.js:41
+msgid "Nitrogen dioxide"
+msgstr "Dwutlenek azotu"
+
+#: ui/airQualityView.js:42
+msgid "Ozone"
+msgstr "Ozon"
 
 #. Translators: %d is the European AQI value of yesterday
 #: ui/airQualityView.js:213 ui/popupMainView.js:414

@@ -147,6 +147,27 @@
     font-weight: 600;
 }
 
+.skylet-aqi-value-large {
+    font-size: 3em;
+    font-weight: 600;
+}
+
+.skylet-aqi-level-large {
+    font-size: 1.4em;
+    font-weight: 600;
+}
+
+.skylet-aqi-dot.skylet-aqi-dot-large {
+    width: 14px;
+    height: 14px;
+    border-radius: 7px;
+}
+
+.skylet-aqi-comparison {
+    spacing: 6px;
+    color: #78AEED;
+}
+
 .skylet-aqi-dot {
     width: 10px;
     height: 10px;
@@ -183,9 +204,10 @@
 }
 
 .skylet-back-button {
-    padding: 4px 8px;
+    padding: 6px 12px;
     spacing: 4px;
-    border-radius: 8px;
+    border-radius: 999px;
+    background-color: rgba(127, 127, 127, 0.12);
 }
 
 .skylet-back-button:hover {
@@ -201,9 +223,12 @@
     background-color: rgba(127, 127, 127, 0.2);
 }
 
-.skylet-aqi-marker {
-    background-color: #ffffff;
-    border-color: rgba(0, 0, 0, 0.5);
+.skylet-aqi-scale-band {
+    border-radius: 4px;
+}
+
+.skylet-aqi-scale-name-current {
+    font-weight: bold;
 }
 
 .skylet-aqi-scale-name {
@@ -220,21 +245,37 @@
 }
 
 .skylet-air-hour-bar {
-    width: 8px;
+    width: 18px;
     border-radius: 4px;
 }
 
 .skylet-pollutant {
     spacing: 8px;
-    padding: 7px 0;
+    padding: 10px 12px;
+}
+
+.skylet-pollutants-card {
+    padding: 0;
+}
+
+.skylet-pollutant-separator {
+    height: 1px;
+    background-color: rgba(127, 127, 127, 0.15);
 }
 
 .skylet-pollutant-name {
-    width: 60px;
+    font-size: 1.15em;
+    font-weight: bold;
 }
 
 .skylet-pollutant-value {
     width: 90px;
+    text-align: right;
+}
+
+.skylet-pollutant-level {
+    width: 90px;
+    font-weight: bold;
 }
 
 .skylet-day-button {
