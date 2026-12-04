@@ -390,6 +390,14 @@
     border-radius: 8px;
 }
 
+.skylet-place-row {
+    spacing: 8px;
+}
+
+.skylet-place-name {
+    font-weight: bold;
+}
+
 .skylet-place-button:hover {
     background-color: rgba(127, 127, 127, 0.2);
 }

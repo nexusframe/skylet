@@ -32,6 +32,33 @@ function addStringComboRow(group, settings, key, title, labels, values) {
     return addComboRow(group, title, labels, values, settings.get_string(key), value => settings.set_string(key, value));
 }
 
+function addTemperatureUnitRow(group, settings) {
+    const row = new Adw.ActionRow({title: _('Temperature')});
+    const toggleBox = new Gtk.Box({css_classes: ['linked'], valign: Gtk.Align.CENTER});
+    // Translators: Temperature unit symbols: degrees Celsius and degrees Fahrenheit
+    const [celsiusLabel, fahrenheitLabel] = [_('°C'), _('°F')];
+    const celsiusButton = new Gtk.ToggleButton({label: celsiusLabel});
+    const fahrenheitButton = new Gtk.ToggleButton({label: fahrenheitLabel, group: celsiusButton});
+    toggleBox.append(celsiusButton);
+    toggleBox.append(fahrenheitButton);
+
+    const isFahrenheit = settings.get_string('temperature-unit') === 'fahrenheit';
+    celsiusButton.active = !isFahrenheit;
+    fahrenheitButton.active = isFahrenheit;
+
+    celsiusButton.connect('toggled', () => {
+        if (celsiusButton.active)
+            settings.set_string('temperature-unit', 'celsius');
+    });
+    fahrenheitButton.connect('toggled', () => {
+        if (fahrenheitButton.active)
+            settings.set_string('temperature-unit', 'fahrenheit');
+    });
+
+    row.add_suffix(toggleBox);
+    group.add(row);
+}
+
 function addThresholdRow(group, settings) {
     const row = new Adw.SpinRow({
         digits: 0,
@@ -88,9 +115,7 @@ class GeneralPage extends Adw.PreferencesPage {
         const unitsGroup = new Adw.PreferencesGroup({title: _('Units')});
         this.add(unitsGroup);
 
-        addStringComboRow(unitsGroup, settings, 'temperature-unit', _('Temperature'),
-            // Translators: Temperature unit symbols: degrees Celsius and degrees Fahrenheit
-            [_('°C'), _('°F')], ['celsius', 'fahrenheit']);
+        addTemperatureUnitRow(unitsGroup, settings);
         addStringComboRow(unitsGroup, settings, 'wind-unit', _('Wind speed'),
             // Translators: Wind speed units: kilometres per hour, metres per second, miles per hour, knots
             [_('km/h'), _('m/s'), _('mph'), _('kn')], ['kmh', 'ms', 'mph', 'kn']);

@@ -11,10 +11,10 @@ import St from 'gi://St';
 
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {placeLabel} from '../lib/api.js';
-
 const SEARCH_DEBOUNCE_MS = 300;
 const MIN_QUERY_LENGTH = 2;
+const SECONDARY_OPACITY = 180;
+const CHEVRON_ICON_SIZE = 16;
 
 export const FirstRunView = GObject.registerClass(
 class FirstRunView extends St.BoxLayout {
@@ -114,9 +114,30 @@ class FirstRunView extends St.BoxLayout {
     _showResults(places) {
         this._clearResults();
         for (const place of places) {
+            const region = [place.admin1, place.country].filter(part => part !== '').join(', ');
+            const textBox = new St.BoxLayout({vertical: true, x_expand: true});
+            textBox.add_child(new St.Label({style_class: 'skylet-place-name', text: place.name, x_align: Clutter.ActorAlign.START}));
+            if (region !== '') {
+                textBox.add_child(new St.Label({
+                    style_class: 'skylet-subtitle',
+                    text: region,
+                    opacity: SECONDARY_OPACITY,
+                    x_align: Clutter.ActorAlign.START,
+                }));
+            }
+
+            const row = new St.BoxLayout({style_class: 'skylet-place-row', x_expand: true});
+            row.add_child(textBox);
+            row.add_child(new St.Icon({
+                icon_name: 'go-next-symbolic',
+                icon_size: CHEVRON_ICON_SIZE,
+                y_align: Clutter.ActorAlign.CENTER,
+            }));
+
             const button = new St.Button({
                 style_class: 'skylet-place-button',
-                child: new St.Label({text: placeLabel(place), x_align: Clutter.ActorAlign.START}),
+                child: row,
+                accessible_name: region === '' ? place.name : `${place.name} \u2014 ${region}`,
                 can_focus: true,
                 x_expand: true,
             });

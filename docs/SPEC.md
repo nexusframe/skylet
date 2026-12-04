@@ -51,7 +51,7 @@ Main flow: First run → Top bar indicator → Popup → (Air quality | Day deta
 ### 2.2 First run (no location set)
 Shown inside the popup instead of the normal content.
 - Title "Where should Skylet look?", short text.
-- City search field → Open-Meteo geocoding, up to 5 results as rows ("Kraków — Lesser Poland, Poland").
+- City search field → Open-Meteo geocoding, up to 5 results as full-width rows: name in bold, region below in lighter text ("Lesser Poland, Poland"), chevron at the right. The accessible name keeps the one-line form ("Kraków — Lesser Poland, Poland"). Owner choice 2026-12-04, after `design/03-first-run.png`.
 - Note: "Your coordinates are only sent to Open-Meteo to fetch forecasts. No account, no API key."
 
 ### 2.3 Popup (main view)
