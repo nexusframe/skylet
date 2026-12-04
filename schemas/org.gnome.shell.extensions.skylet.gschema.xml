@@ -43,14 +43,6 @@
       <default>'kmh'</default>
       <summary>Wind speed unit</summary>
     </key>
-    <key name="precipitation-unit" type="s">
-      <choices>
-        <choice value="mm"/>
-        <choice value="inch"/>
-      </choices>
-      <default>'mm'</default>
-      <summary>Precipitation unit</summary>
-    </key>
 
     <key name="refresh-interval" type="u">
       <range min="15" max="60"/>

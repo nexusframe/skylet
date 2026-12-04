@@ -98,7 +98,7 @@ Follows system light/dark style automatically. Use libadwaita 1.5 widgets only, 
 Pages:
 - **General**:
   - Location: current location + Change… → search dialog (milestone 4; milestone 1 uses name, latitude and longitude rows). In milestone 1, an empty name row shows the hint "Name required". Reason: an empty `location-name` means no location (§5), even with latitude and longitude set.
-  - Units: temperature °C/°F, wind km/h · m/s · mph · kn, precipitation mm/inch.
+  - Units: temperature °C/°F, wind km/h · m/s · mph · kn. No precipitation unit: the popup shows only the chance of rain in % (owner decision 2026-12-04).
   - Compare with yesterday: switch, compare using feels-like/actual, ignore changes under N°. N is shown in the user's temperature unit.
   - Data: refresh interval 15/30/60 min.
   - Support: donation link, report a problem link.
@@ -241,7 +241,6 @@ One state at a time:
 | `latitude` / `longitude` | d | 0 |
 | `temperature-unit` | s (`celsius`/`fahrenheit`) | `celsius` |
 | `wind-unit` | s (`kmh`/`ms`/`mph`/`kn`) | `kmh` |
-| `precipitation-unit` | s (`mm`/`inch`) | `mm` |
 | `refresh-interval` | u (minutes, `15`/`30`/`60`) | 30 |
 | `compare-enabled` | b | true |
 | `compare-metric` | s (`apparent`/`actual`) | `apparent` |

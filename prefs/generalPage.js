@@ -119,9 +119,6 @@ class GeneralPage extends Adw.PreferencesPage {
         addStringComboRow(unitsGroup, settings, 'wind-unit', _('Wind speed'),
             // Translators: Wind speed units: kilometres per hour, metres per second, miles per hour, knots
             [_('km/h'), _('m/s'), _('mph'), _('kn')], ['kmh', 'ms', 'mph', 'kn']);
-        addStringComboRow(unitsGroup, settings, 'precipitation-unit', _('Precipitation'),
-            // Translators: Precipitation units: millimetres and inches
-            [_('mm'), _('in')], ['mm', 'inch']);
 
         const compareGroup = new Adw.PreferencesGroup({title: _('Compare with yesterday')});
         this.add(compareGroup);

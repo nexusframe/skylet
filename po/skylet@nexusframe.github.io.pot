@@ -286,19 +286,6 @@ msgstr ""
 msgid "Wind speed"
 msgstr ""
 
-#: prefs/generalPage.js:97
-msgid "Precipitation"
-msgstr ""
-
-#. Translators: Precipitation units: millimetres and inches
-#: prefs/generalPage.js:99
-msgid "mm"
-msgstr ""
-
-#: prefs/generalPage.js:99
-msgid "in"
-msgstr ""
-
 #: prefs/generalPage.js:101
 msgid "Compare with yesterday"
 msgstr ""

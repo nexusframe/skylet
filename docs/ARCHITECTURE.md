@@ -71,7 +71,6 @@ flowchart TB
 |---|---|---|
 | `location-name`, `latitude`, `longitude`, `location-admin1`, `location-country` | `lib/api.js` `savePlace()` (from first-run view or location dialog) | controller, indicator, General page |
 | `temperature-unit`, `wind-unit` | General page | controller → all views |
-| `precipitation-unit` | General page | nothing (see "Known gaps") |
 | `refresh-interval` | General page | controller (timer) |
 | `compare-enabled`, `compare-metric`, `compare-threshold` | General page | controller → main view, day detail |
 | `panel-dot-rain`, `panel-dot-aqi`, `aqi-dot-threshold`, `panel-moon-icon` | Panel page | controller → indicator |
@@ -261,6 +260,3 @@ Data states:
 - After a change to `metadata.json` or to shell code on X11: Alt+F2, `r`. On Wayland: log out and in, or use a nested shell.
 - Why a decision was made: the step logs `docs/superpowers/log-*.md`. They are local and not in git.
 
-## Known gaps
-
-- `precipitation-unit` is saved by the General page, but no view reads it. Reason: the popup shows only rain probability in %, not amounts. Decide: remove the setting, or show amounts.
