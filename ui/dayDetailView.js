@@ -3,6 +3,7 @@
 // and can maintain this code.
 
 import Clutter from 'gi://Clutter';
+import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
@@ -14,7 +15,8 @@ import {dayDateLabel, dayDetail, uvLevel} from '../lib/forecast.js';
 import {formatCompassPoint, formatTemperature, formatTemperatureDifference, formatWindSpeed} from '../lib/units.js';
 import {weatherDescription, weatherIconName} from '../lib/weatherCodes.js';
 
-const FOOTER_OPACITY = 180;
+const SECONDARY_OPACITY = 180;
+const SECONDARY_ALPHA = '70%';
 const BACK_ICON_SIZE = 16;
 const SUMMARY_ICON_SIZE = 48;
 const WIND_ARROW_SIZE = 16;
@@ -109,6 +111,14 @@ function daylightText(seconds) {
     return _('Daylight %d h %d min').format(Math.floor(minutes / 60), minutes % 60);
 }
 
+function valueMarkup(text) {
+    const escaped = GLib.markup_escape_text(text, -1);
+    const match = escaped.match(/^([+\-−]?\d[\d.,\u00a0\u202f ]*\d|[+\-−]?\d)(.*)$/su);
+    if (match === null || match[2] === '')
+        return escaped;
+    return `${match[1]}<span size="small" weight="normal" alpha="${SECONDARY_ALPHA}">${match[2]}</span>`;
+}
+
 function wrappingLabel(styleClass) {
     const label = new St.Label({style_class: styleClass});
     label.clutter_text.line_wrap = true;
@@ -126,7 +136,7 @@ class DayDetailView extends St.BoxLayout {
         this._buildChipsRow();
         this._buildTiles();
 
-        const label = new St.Label({text: _('Weather data: Open-Meteo'), opacity: FOOTER_OPACITY});
+        const label = new St.Label({text: _('Weather data: Open-Meteo'), opacity: SECONDARY_OPACITY});
         const footerButton = new St.Button({style_class: 'skylet-footer skylet-footer-link', can_focus: true, x_align: Clutter.ActorAlign.CENTER, child: label});
         footerButton.connect('clicked', () => onOpenLink('https://open-meteo.com/'));
         this.add_child(footerButton);
@@ -182,11 +192,12 @@ class DayDetailView extends St.BoxLayout {
             valueRow: new St.BoxLayout({style_class: 'skylet-tile-value-row'}),
             details: [],
         };
-        tile.box.add_child(new St.Label({style_class: 'skylet-tile-title', text: title}));
+        tile.box.add_child(new St.Label({style_class: 'skylet-tile-title', text: title.toLocaleUpperCase(), opacity: SECONDARY_OPACITY}));
         tile.valueRow.add_child(tile.valueLabel);
         tile.box.add_child(tile.valueRow);
         for (let index = 0; index < detailCount; index++) {
             const detail = wrappingLabel('skylet-subtitle');
+            detail.opacity = SECONDARY_OPACITY;
             tile.details.push(detail);
             tile.box.add_child(detail);
         }
@@ -240,7 +251,9 @@ class DayDetailView extends St.BoxLayout {
         this._backLabel.text = detail.isToday ? _('Today · %s').format(dateLabel) : dateLabel;
 
         this._summaryIcon.icon_name = weatherIconName(detail.weatherCode, true);
-        this._highLowLabel.text = `${formatTemperature(detail.high, temperatureUnit)} / ${formatTemperature(detail.low, temperatureUnit)}`;
+        const high = GLib.markup_escape_text(formatTemperature(detail.high, temperatureUnit), -1);
+        const low = GLib.markup_escape_text(formatTemperature(detail.low, temperatureUnit), -1);
+        this._highLowLabel.clutter_text.set_markup(`${high}<span alpha="${SECONDARY_ALPHA}"> / ${low}</span>`);
         this._descriptionLabel.text = weatherDescription(detail.weatherCode, _);
 
         this._updateChips(forecast, date, temperatureUnit, compareEnabled, compareThreshold);
@@ -277,7 +290,7 @@ class DayDetailView extends St.BoxLayout {
 
     _updateWindTile(detail, windUnit) {
         const tile = this._windTile;
-        tile.valueLabel.text = formatWindSpeed(detail.windSpeed, windUnit, _);
+        tile.valueLabel.clutter_text.set_markup(valueMarkup(formatWindSpeed(detail.windSpeed, windUnit, _)));
         const gusts = formatWindSpeed(detail.windGusts, windUnit, _);
         const hasDirection = Number.isFinite(detail.windDirection);
         this._windArrow.visible = hasDirection;
@@ -294,7 +307,8 @@ class DayDetailView extends St.BoxLayout {
     _updatePressureTile(detail) {
         const tile = this._pressureTile;
         // Translators: %d is the air pressure. hPa is hectopascal.
-        tile.valueLabel.text = Number.isFinite(detail.pressure) ? _('%d hPa').format(Math.round(detail.pressure)) : MISSING_VALUE;
+        const pressureText = Number.isFinite(detail.pressure) ? _('%d hPa').format(Math.round(detail.pressure)) : MISSING_VALUE;
+        tile.valueLabel.clutter_text.set_markup(valueMarkup(pressureText));
         tile.details[0].visible = detail.pressureTrend !== null;
         if (detail.pressureTrend !== null)
             tile.details[0].text = pressureTrendText(detail.pressureTrend);
@@ -303,7 +317,8 @@ class DayDetailView extends St.BoxLayout {
     _updateHumidityTile(detail, temperatureUnit) {
         const tile = this._humidityTile;
         // Translators: %d is a percentage. %% prints the percent sign. Humidity in percent.
-        tile.valueLabel.text = Number.isFinite(detail.humidity) ? _('%d%%').format(Math.round(detail.humidity)) : MISSING_VALUE;
+        const humidityText = Number.isFinite(detail.humidity) ? _('%d%%').format(Math.round(detail.humidity)) : MISSING_VALUE;
+        tile.valueLabel.clutter_text.set_markup(valueMarkup(humidityText));
         tile.details[0].visible = Number.isFinite(detail.dewPoint);
         if (Number.isFinite(detail.dewPoint))
             // Translators: %s is a temperature with its unit symbol
@@ -325,7 +340,8 @@ class DayDetailView extends St.BoxLayout {
 
     _updateVisibilityTile(detail) {
         const tile = this._visibilityTile;
-        tile.valueLabel.text = Number.isFinite(detail.visibility) ? visibilityText(detail.visibility) : MISSING_VALUE;
+        const text = Number.isFinite(detail.visibility) ? visibilityText(detail.visibility) : MISSING_VALUE;
+        tile.valueLabel.clutter_text.set_markup(valueMarkup(text));
         tile.details[0].visible = detail.mistTime !== null;
         if (detail.mistTime !== null)
             // Translators: %s is a clock time, e.g. 05:30
