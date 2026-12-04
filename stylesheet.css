@@ -3,6 +3,7 @@
 }
 
 .skylet-location {
+    font-size: 1.2em;
     font-weight: bold;
 }
 
@@ -113,6 +114,23 @@
 .skylet-day-now {
     background-color: #ffffff;
     border-color: rgba(0, 0, 0, 0.5);
+}
+
+.skylet-compare-box {
+    background-color: rgba(120, 174, 237, 0.15);
+    border-radius: 14px;
+    padding: 10px 12px;
+    spacing: 6px;
+}
+
+.skylet-header-button {
+    background-color: rgba(127, 127, 127, 0.12);
+    border-radius: 999px;
+    padding: 10px;
+}
+
+.skylet-header-button:hover {
+    background-color: rgba(127, 127, 127, 0.2);
 }
 
 .skylet-compare-main {

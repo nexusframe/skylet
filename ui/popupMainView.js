@@ -22,6 +22,7 @@ const MOON_ICON_SIZE = 32;
 const FULL_MOON_PHASE_INDEX = 4;
 const HOUR_COLUMN_COUNT = 8;
 const HOUR_BAR_MAX_HEIGHT = 40;
+const CHEVRON_ICON_SIZE = 16;
 const FOOTER_OPACITY = 180;
 const GHOST_BAR_BORDER = 1;
 const DAY_ROW_COUNT = 7;
@@ -123,7 +124,7 @@ class PopupMainView extends St.BoxLayout {
         headerText.add_child(this._updateErrorLabel);
 
         const preferencesButton = new St.Button({
-            style_class: 'icon-button',
+            style_class: 'icon-button skylet-header-button',
             icon_name: 'preferences-system-symbolic',
             accessible_name: _('Preferences'),
             can_focus: true,
@@ -181,7 +182,7 @@ class PopupMainView extends St.BoxLayout {
         this._compareMainLabel = new St.Label({style_class: 'skylet-compare-main'});
         this._compareSecondaryLabel = new St.Label();
 
-        this._compareSection = new St.BoxLayout({style_class: 'skylet-section skylet-compare'});
+        this._compareSection = new St.BoxLayout({style_class: 'skylet-section skylet-compare skylet-compare-box'});
         this._compareSection.add_child(this._compareMainLabel);
         this._compareSection.add_child(this._compareSecondaryLabel);
         this.add_child(this._compareSection);
@@ -212,7 +213,7 @@ class PopupMainView extends St.BoxLayout {
             this._hourColumns.push(column);
         }
 
-        this._hoursLegend = new St.BoxLayout({style_class: 'skylet-hours-legend'});
+        this._hoursLegend = new St.BoxLayout({style_class: 'skylet-hours-legend', y_align: Clutter.ActorAlign.CENTER});
         this._hoursLegend.add_child(new St.Widget({style_class: 'skylet-legend-today', y_align: Clutter.ActorAlign.CENTER}));
         // Translators: Label of today's line in the legend and in the 7-day list
         this._hoursLegend.add_child(new St.Label({text: _('Today'), y_align: Clutter.ActorAlign.CENTER}));
@@ -220,9 +221,20 @@ class PopupMainView extends St.BoxLayout {
         this._hoursLegend.add_child(new St.Label({text: _('Yesterday'), y_align: Clutter.ActorAlign.CENTER}));
 
         this._nextHoursSection = new St.BoxLayout({vertical: true, style_class: 'skylet-section'});
-        this._nextHoursSection.add_child(new St.Label({style_class: 'skylet-subtitle', text: _('Next hours')}));
-        this._nextHoursSection.add_child(columnsBox);
-        this._nextHoursSection.add_child(this._hoursLegend);
+        const hoursCard = new St.BoxLayout({vertical: true, style_class: 'skylet-card'});
+        hoursCard.add_child(columnsBox);
+
+        const hoursTitle = new St.BoxLayout();
+        hoursTitle.add_child(new St.Label({
+            style_class: 'skylet-subtitle',
+            text: _('Next hours').toLocaleUpperCase(),
+            x_expand: true,
+            y_align: Clutter.ActorAlign.CENTER,
+        }));
+        hoursTitle.add_child(this._hoursLegend);
+
+        this._nextHoursSection.add_child(hoursTitle);
+        this._nextHoursSection.add_child(hoursCard);
         this.add_child(this._nextHoursSection);
     }
 
@@ -266,7 +278,7 @@ class PopupMainView extends St.BoxLayout {
         }
 
         this._sevenDaysSection = new St.BoxLayout({vertical: true, style_class: 'skylet-section'});
-        this._sevenDaysSection.add_child(new St.Label({style_class: 'skylet-subtitle', text: _('7 days')}));
+        this._sevenDaysSection.add_child(new St.Label({style_class: 'skylet-subtitle', text: _('7 days').toLocaleUpperCase()}));
         this._sevenDaysSection.add_child(daysBox);
         this.add_child(this._sevenDaysSection);
     }
@@ -286,7 +298,11 @@ class PopupMainView extends St.BoxLayout {
         this._aqiRow.add_child(this._aqiLevelLabel);
 
         const airCardContent = new St.BoxLayout({vertical: true});
-        airCardContent.add_child(new St.Label({style_class: 'skylet-subtitle', text: _('Air quality')}));
+        const airTitle = new St.BoxLayout();
+        airTitle.add_child(new St.Label({style_class: 'skylet-subtitle', text: _('Air quality'), x_expand: true}));
+        this._airChevron = new St.Icon({icon_name: 'go-next-symbolic', icon_size: CHEVRON_ICON_SIZE});
+        airTitle.add_child(this._airChevron);
+        airCardContent.add_child(airTitle);
         airCardContent.add_child(this._aqiRow);
         airCardContent.add_child(this._aqiCompareLabel);
         airCardContent.add_child(this._aqiUnavailableLabel);
@@ -395,6 +411,7 @@ class PopupMainView extends St.BoxLayout {
 
         this._airCard.reactive = available;
         this._airCard.can_focus = available;
+        this._airChevron.visible = available;
         this._aqiRow.visible = available;
         this._aqiUnavailableLabel.visible = !available;
         const comparison = available ? compareAqiWithYesterday(airQuality) : null;
