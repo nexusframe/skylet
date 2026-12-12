@@ -44,9 +44,10 @@ class SkyletIndicator extends PanelMenu.Button {
         this._box = new St.BoxLayout({style_class: 'panel-status-menu-box'});
         this._box.add_child(this._icon);
         this._box.add_child(this._label);
-        this._dotClass = null;
-        this._dot = new St.Widget({style_class: 'skylet-dot', y_align: Clutter.ActorAlign.CENTER, visible: false});
-        this._box.add_child(this._dot);
+        this._precipitationDot = new St.Widget({style_class: 'skylet-dot', y_align: Clutter.ActorAlign.CENTER, visible: false});
+        this._aqiDot = new St.Widget({style_class: 'skylet-dot skylet-dot-aqi', y_align: Clutter.ActorAlign.CENTER, visible: false});
+        this._box.add_child(this._precipitationDot);
+        this._box.add_child(this._aqiDot);
         this.add_child(this._box);
 
         this._view = new PopupMainView(() => {
@@ -204,10 +205,11 @@ class SkyletIndicator extends PanelMenu.Button {
 
         this._box.opacity = state.stale ? STALE_OPACITY : NORMAL_OPACITY;
 
-        this._updateDot(state.panelDot);
+        this._updateDots(state.precipitationReason, state.aqiDot);
 
         this._view.update({
-            rainReason: state.rainReason,
+            precipitationReason: state.precipitationReason,
+            aqiDot: state.aqiDot,
             locationName: state.locationName,
             ageMinutes: state.ageMinutes,
             showUpdateError: state.showUpdateError,
@@ -226,13 +228,14 @@ class SkyletIndicator extends PanelMenu.Button {
             this._showMainView();
     }
 
-    _updateDot(panelDot) {
-        if (this._dotClass !== null)
-            this._dot.remove_style_class_name(this._dotClass);
-        this._dotClass = panelDot === null ? null : `skylet-dot-${panelDot}`;
-        this._dot.visible = panelDot !== null;
-        if (this._dotClass !== null)
-            this._dot.add_style_class_name(this._dotClass);
+    _updateDots(precipitationReason, aqiDot) {
+        this._precipitationDot.visible = precipitationReason !== null;
+        if (precipitationReason !== null) {
+            const isSnow = precipitationReason.kind === 'snow';
+            this._precipitationDot.remove_style_class_name(isSnow ? 'skylet-dot-rain' : 'skylet-dot-snow');
+            this._precipitationDot.add_style_class_name(isSnow ? 'skylet-dot-snow' : 'skylet-dot-rain');
+        }
+        this._aqiDot.visible = aqiDot;
     }
 
     destroy() {
@@ -259,7 +262,8 @@ class SkyletIndicator extends PanelMenu.Button {
         this._box = null;
         this._icon = null;
         this._label = null;
-        this._dot = null;
+        this._precipitationDot = null;
+        this._aqiDot = null;
 
         super.destroy();
     }

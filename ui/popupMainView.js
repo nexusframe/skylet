@@ -48,6 +48,21 @@ function formatAge(ageMinutes) {
     return ngettext('Updated %d h ago', 'Updated %d h ago', hours).format(hours);
 }
 
+function precipitationReasonText({timing, kind}) {
+    if (kind === 'snow') {
+        if (timing === 'now')
+            // Translators: Shown in the popup while it snows.
+            return _('Snowing now');
+        // Translators: Shown in the popup when snow starts within 15 minutes. min is minutes.
+        return _('Snow in 15 min');
+    }
+    if (timing === 'now')
+        // Translators: Shown in the popup while it rains.
+        return _('Raining now');
+    // Translators: Shown in the popup when rain starts within 15 minutes. min is minutes.
+    return _('Rain in 15 min');
+}
+
 function pressureText(trend) {
     switch (trend) {
     case 'falling':
@@ -111,8 +126,10 @@ class PopupMainView extends St.BoxLayout {
     constructor(onOpenPreferences, onOpenAirQuality, onOpenDay, onOpenLink) {
         super({vertical: true, style_class: 'skylet-popup'});
 
-        this._reasonLabel = new St.Label({style_class: 'skylet-reason'});
-        this.add_child(this._reasonLabel);
+        this._precipitationReasonLabel = new St.Label({style_class: 'skylet-reason'});
+        this.add_child(this._precipitationReasonLabel);
+        this._airReasonLabel = new St.Label({style_class: 'skylet-reason'});
+        this.add_child(this._airReasonLabel);
 
         this._locationLabel = new St.Label({style_class: 'skylet-location'});
         this._ageLabel = new St.Label({style_class: 'skylet-subtitle'});
@@ -355,13 +372,20 @@ class PopupMainView extends St.BoxLayout {
             row.button.grab_key_focus();
     }
 
-    update({rainReason, locationName, ageMinutes, showUpdateError, forecast, airQuality, temperatureUnit, windUnit, compareEnabled, compareMetric, compareThreshold, moon, moonIcon}) {
+    update({
+        precipitationReason, aqiDot, locationName, ageMinutes, showUpdateError, forecast, airQuality,
+        temperatureUnit, windUnit, compareEnabled, compareMetric, compareThreshold, moon, moonIcon,
+    }) {
         const hasLocation = locationName !== '';
 
-        this._reasonLabel.visible = rainReason !== null;
-        if (rainReason !== null)
-            // Translators: Shown in the popup when rain starts within 15 minutes. min is minutes.
-            this._reasonLabel.text = rainReason === 'now' ? _('Raining now') : _('Rain in 15 min');
+        this._precipitationReasonLabel.visible = precipitationReason !== null;
+        if (precipitationReason !== null)
+            this._precipitationReasonLabel.text = precipitationReasonText(precipitationReason);
+
+        this._airReasonLabel.visible = aqiDot && airQuality !== null;
+        if (this._airReasonLabel.visible)
+            // Translators: Shown in the popup when the air quality dot is on. %s is the air quality level name, for example "Poor".
+            this._airReasonLabel.text = _('Air quality: %s').format(aqiBandName(europeanAqiBand(airQuality.current.european_aqi), _));
 
         this._locationLabel.text = hasLocation ? locationName : _('No location set');
 

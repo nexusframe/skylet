@@ -28,8 +28,8 @@ class PanelPage extends Adw.PreferencesPage {
         const dotGroup = new Adw.PreferencesGroup({title: _('Status dot')});
         this.add(dotGroup);
 
-        addSwitchRow(dotGroup, settings, 'panel-dot-rain', _('Rain dot'),
-            _('Blue dot when it rains now or within 15 minutes'));
+        addSwitchRow(dotGroup, settings, 'panel-dot-rain', _('Rain or snow dot'),
+            _('Blue dot for rain, white dot for snow, now or within 15 minutes'));
         addSwitchRow(dotGroup, settings, 'panel-dot-aqi', _('Air quality dot'),
             _('Orange dot when the air quality reaches the threshold'));
 

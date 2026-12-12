@@ -42,11 +42,12 @@ Main flow: First run → Top bar indicator → Popup → (Air quality | Day deta
   - **Blue** `#62A0EA`: rain now or within 15 minutes. Rule: the current `minutely_15` slot or the next slot has precipitation ≥ 0.1 mm. The current slot is the slot whose `minutely_15.time` is the latest time ≤ now in location time (§3, `utc_offset_seconds`).
   - A 15-min timer re-checks the rule with the data in memory. It sends no request. Reason: the data covers 75 min, so the dot stays correct between refreshes for every `refresh-interval`. Remove the previous source before you create the timer, and remove it in `disable()`.
   - **Orange** `#FF7800`: European AQI ≥ `aqi-dot-threshold` (default 60, "Poor").
-  - Rain wins if both apply.
+  - **White** `#FFFFFF`: snow instead of rain. Rule: the slot that fires the blue rule also has `snowfall` > 0 cm. Rain and snow in the same slot count as snow. Reason: one dot for precipitation; snow matters more (roads).
+  - Precipitation and air both apply: two dots side by side, the precipitation dot first. Reason: a half-and-half 6 px dot is hard to see.
   - `panel-dot-rain` / `panel-dot-aqi` off: no dot and no popup reason line for that dot.
 - Clear night (`is_day = 0` and weather code 0 or 1): icon = current moon phase, if `panel-moon-icon` is on.
 - Stale data (state `stale`, §3.6): icon and label at reduced opacity.
-- GNOME Shell has no tooltips on panel buttons, so the *reason* for a dot or stale state is shown as the first line of the popup: "Raining now" (current slot), "Rain in 15 min" (next slot), "Updated 2 h ago".
+- GNOME Shell has no tooltips on panel buttons, so the *reason* for a dot or stale state is shown at the top of the popup, one line per dot: "Raining now" / "Snowing now" (current slot), "Rain in 15 min" / "Snow in 15 min" (next slot), "Air quality: Poor" (level name of the current AQI), "Updated 2 h ago".
 
 ### 2.2 First run (no location set)
 Shown inside the popup instead of the normal content.
@@ -102,7 +103,7 @@ Pages:
   - Compare with yesterday: switch, compare using feels-like/actual, ignore changes under N°. N is shown in the user's temperature unit.
   - Data: refresh interval 15/30/60 min.
   - Support: donation link, report a problem link.
-- **Panel**: show rain dot, show air-quality dot, air-quality dot threshold (`Adw.SpinRow`), moon icon at night.
+- **Panel**: show rain or snow dot, show air-quality dot, air-quality dot threshold (`Adw.SpinRow`), moon icon at night.
 - **About**: version, data sources and attribution, license.
 
 ---
@@ -138,7 +139,7 @@ daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,
       precipitation_probability_max,sunrise,sunset,daylight_duration,uv_index_max,
       wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,
       moonrise,moonset
-minutely_15=precipitation
+minutely_15=precipitation,snowfall
 forecast_minutely_15=5
 ```
 `forecast_minutely_15=5` covers 75 min: the longest refresh (60 min) plus the current slot. Reason: the rain dot (§2.1) re-checks from memory between refreshes. Value 5 returns 5 slots (tested on 2026-11-30).
@@ -147,6 +148,7 @@ Notes (tested with real requests on 2026-11-27):
 - All variable names above are accepted by the API, including `moonrise` and `moonset`.
 - `past_days=1` puts yesterday in the same response: hourly arrays start at yesterday 00:00 local time (192 entries for 8 days).
 - `minutely_15` slot 0 is the current 15-minute slot at request time. Between refreshes, find the current slot by time (§2.1).
+- `minutely_15` accepts `snowfall` (cm); tested on 2026-12-12. `precipitation` includes the water of snow, so the rain rule fires for snow too; `snowfall` tells the two apart. A cached forecast from before this change has no `snowfall`: treat it as rain.
 - 15-minute data is native only in Central Europe and North America; elsewhere it is interpolated from hourly. Fine for the rain dot.
 
 ### 3.2 Air quality
@@ -264,6 +266,7 @@ The popup inherits GNOME Shell styling; only these are custom (put them in `styl
 | Today's bars / accent | `#78AEED` |
 | Yesterday ghost bars | outline `#9A9AA2` |
 | Rain dot | `#62A0EA` |
+| Snow dot | `#FFFFFF` |
 | Air dot / warning | `#FF7800` |
 | AQI Good / Fair / Moderate / Poor / Very poor / Extremely poor | `#2EC27E` / `#A6D94C` / `#F6D32D` / `#FF7800` / `#E01B24` / `#9141AC` |
 

@@ -7,7 +7,7 @@ import Gio from 'gi://Gio';
 
 import {OpenMeteoClient} from '../lib/api.js';
 import {readCache, validCachedForecast, writeCache} from '../lib/cache.js';
-import {locationTimeNow, rainStatus} from '../lib/forecast.js';
+import {locationTimeNow, precipitationStatus} from '../lib/forecast.js';
 import {moonIconIndex, moonPhase} from '../lib/moon.js';
 
 const MIN_REQUEST_GAP_SECONDS = 600;
@@ -57,16 +57,11 @@ export class ForecastController {
         const ageSeconds = this._lastSuccessTime === null ? null : secondsSince(this._lastSuccessTime);
         const stale = this._dataFromCache || (ageSeconds !== null && ageSeconds > STALE_SECONDS);
 
-        const rainReason = this._settings.get_boolean('panel-dot-rain') && this._forecast !== null
-            ? rainStatus(this._forecast, locationTimeNow(this._forecast))
+        const precipitationReason = this._settings.get_boolean('panel-dot-rain') && this._forecast !== null
+            ? precipitationStatus(this._forecast, locationTimeNow(this._forecast))
             : null;
         const aqiDot = this._settings.get_boolean('panel-dot-aqi') && this._airQuality !== null &&
             this._airQuality.current.european_aqi >= this._settings.get_uint('aqi-dot-threshold');
-        let panelDot = null;
-        if (rainReason !== null)
-            panelDot = 'rain';
-        else if (aqiDot)
-            panelDot = 'aqi';
 
         const phase = moonPhase(Date.now() / 1000);
         const moon = {...phase, iconIndex: moonIconIndex(phase.phaseIndex, this._settings.get_double('latitude'))};
@@ -83,8 +78,8 @@ export class ForecastController {
             ageMinutes: ageSeconds === null ? null : Math.floor(ageSeconds / 60),
             stale,
             showUpdateError: hasLocation && (this._lastRequestFailed || stale),
-            rainReason,
-            panelDot,
+            precipitationReason,
+            aqiDot,
             moon,
             panelMoonIcon: this._settings.get_boolean('panel-moon-icon'),
         };

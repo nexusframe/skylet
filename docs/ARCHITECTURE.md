@@ -127,7 +127,7 @@ flowchart TB
 | File | Does | Does not |
 |---|---|---|
 | `extension.js` | Creates the indicator, adds it to the panel, opens prefs. | Contains no logic. |
-| `ui/indicator.js` | Panel icon, temperature, dot. Holds the popup menu, a scroll view and the four views. Switches between the views. Opens links. | Fetches no data. Calculates no weather values. |
+| `ui/indicator.js` | Panel icon, temperature, dots. Holds the popup menu, a scroll view and the four views. Switches between the views. Opens links. | Fetches no data. Calculates no weather values. |
 | `ui/forecastController.js` | Timers, requests, retries, cache, data state, setting changes. `getState()` returns one object with everything the views need. | Creates no widgets. |
 | `ui/popupMainView.js` | Main popup: rain line, current conditions, comparison line, next hours with ghost bars, 7 days, Air and Moon cards, footer. | Calls no API. |
 | `ui/firstRunView.js` | Location search in the popup when no place is set. | Writes no settings (the indicator calls `savePlace()`). |
@@ -181,7 +181,7 @@ flowchart TB
 ```
 
 - General: location, units, refresh interval, comparison, Support group ("Report a problem", donation links from `metadata.json` `donations`).
-- Panel: rain dot, air dot, AQI threshold, moon icon.
+- Panel: rain or snow dot, air dot, AQI threshold, moon icon.
 - About: version, project links, Open-Meteo CC BY 4.0 licence.
 - Switches and the AQI threshold use `settings.bind()`. Combo rows and the comparison threshold write the key in a callback, because the stored value differs from the shown one (index or °F). The shell process sees each change through its `changed` signal. No restart is necessary.
 
@@ -235,8 +235,8 @@ Data states:
 
 | I want to change… | File |
 |---|---|
-| What the panel shows (icon, temperature, dot, dimming) | `ui/indicator.js` `_updateDisplay()`, `_updateDot()` |
-| When the rain dot or air dot shows | `ui/forecastController.js` `getState()`, `lib/forecast.js` `rainStatus()` |
+| What the panel shows (icon, temperature, dot, dimming) | `ui/indicator.js` `_updateDisplay()`, `_updateDots()` |
+| When the rain, snow or air dot shows | `ui/forecastController.js` `getState()`, `lib/forecast.js` `precipitationStatus()` |
 | Refresh timing, retries, offline behaviour | `ui/forecastController.js` (constants at the top) |
 | Which variables Skylet requests | `lib/api.js` (`*_VARIABLES` lists) |
 | Cache format or maximum age | `lib/cache.js` (`CACHE_VERSION`, `MAX_AGE_MS`) |
