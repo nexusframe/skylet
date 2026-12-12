@@ -245,7 +245,7 @@ class PopupMainView extends St.BoxLayout {
         for (let index = 0; index < DAY_ROW_COUNT; index++) {
             const row = {
                 date: null,
-                box: new St.BoxLayout({style_class: 'skylet-day'}),
+                box: new St.BoxLayout({style_class: 'skylet-day', x_expand: true}),
                 nameLabel: new St.Label({x_expand: true, y_align: center}),
                 icon: new St.Icon({icon_size: DAY_ICON_SIZE, y_align: center}),
                 chanceLabel: new St.Label({style_class: 'skylet-day-chance', y_align: center}),
