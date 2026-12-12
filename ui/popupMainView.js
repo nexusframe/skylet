@@ -36,6 +36,8 @@ const TODAY_COLOR = [1, 0.745, 0.435];
 const DAY_BEFORE_COLOR = [0.604, 0.604, 0.635];
 const RAIN_COLOR = [0.384, 0.627, 0.918];
 const SNOW_COLOR = [1, 1, 1];
+const FREEZING_COLOR = [0.753, 0.38, 0.796];
+const PRECIPITATION_COLORS = {rain: RAIN_COLOR, snow: SNOW_COLOR, freezing: FREEZING_COLOR};
 const TODAY_AREA_ALPHA = 0.14;
 const FOG_ALPHA = 0.2;
 const TODAY_LINE_WIDTH = 2;
@@ -269,12 +271,17 @@ class PopupMainView extends St.BoxLayout {
         this._snowLegendItem.add_child(new St.Widget({style_class: 'skylet-legend-snow', y_align: center}));
         // Translators: Legend of the hourly chart
         this._snowLegendItem.add_child(new St.Label({text: _('Snow'), y_align: center}));
+        this._freezingLegendItem = new St.BoxLayout({style_class: 'skylet-hours-legend'});
+        this._freezingLegendItem.add_child(new St.Widget({style_class: 'skylet-legend-freezing', y_align: center}));
+        // Translators: Legend of the hourly chart: rain or drizzle that freezes on the ground
+        this._freezingLegendItem.add_child(new St.Label({text: _('Freezing rain'), y_align: center}));
         this._fogLegendItem = new St.BoxLayout({style_class: 'skylet-hours-legend'});
         this._fogLegendItem.add_child(new St.Widget({style_class: 'skylet-legend-fog', y_align: center}));
         // Translators: Legend of the hourly chart
         this._fogLegendItem.add_child(new St.Label({text: _('Fog'), y_align: center}));
         this._precipitationLegend.add_child(this._rainLegendItem);
         this._precipitationLegend.add_child(this._snowLegendItem);
+        this._precipitationLegend.add_child(this._freezingLegendItem);
         this._precipitationLegend.add_child(this._fogLegendItem);
 
         this._nextHoursSection = new St.BoxLayout({vertical: true, style_class: 'skylet-section'});
@@ -569,8 +576,9 @@ class PopupMainView extends St.BoxLayout {
         const hasPrecipitation = kind => hours.some(hour => hour.precipitationKind === kind && hour.precipitationProbability >= PRECIPITATION_MIN_PERCENT);
         this._rainLegendItem.visible = hasPrecipitation('rain');
         this._snowLegendItem.visible = hasPrecipitation('snow');
+        this._freezingLegendItem.visible = hasPrecipitation('freezing');
         this._fogLegendItem.visible = hours.some(hour => hour.isFog);
-        this._precipitationLegend.visible = this._rainLegendItem.visible || this._snowLegendItem.visible || this._fogLegendItem.visible;
+        this._precipitationLegend.visible = [this._rainLegendItem, this._snowLegendItem, this._freezingLegendItem, this._fogLegendItem].some(item => item.visible);
 
         this._chartHours = hours;
         this._chartShowsDayBefore = showDayBefore;
@@ -682,7 +690,7 @@ class PopupMainView extends St.BoxLayout {
             if (!Number.isFinite(probability) || probability < PRECIPITATION_MIN_PERCENT)
                 continue;
             const barHeight = Math.round(lineHeight * probability / 100);
-            cr.setSourceRGBA(...(hour.precipitationKind === 'snow' ? SNOW_COLOR : RAIN_COLOR), 1);
+            cr.setSourceRGBA(...PRECIPITATION_COLORS[hour.precipitationKind], 1);
             cr.rectangle(positionX(index) - (slot - PRECIPITATION_BAR_GAP) / 2, lineBottom - barHeight, slot - PRECIPITATION_BAR_GAP, barHeight);
             cr.fill();
         }

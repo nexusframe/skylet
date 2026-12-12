@@ -79,6 +79,7 @@
 
 .skylet-legend-rain,
 .skylet-legend-snow,
+.skylet-legend-freezing,
 .skylet-legend-fog {
     width: 8px;
     height: 8px;
@@ -91,6 +92,10 @@
 
 .skylet-legend-snow {
     background-color: #FFFFFF;
+}
+
+.skylet-legend-freezing {
+    background-color: #C061CB;
 }
 
 .skylet-legend-fog {

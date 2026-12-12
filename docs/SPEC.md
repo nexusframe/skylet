@@ -68,10 +68,10 @@ Sections have a fixed order. Width is fixed at ~420 px.
    - Above the chart: 8 columns, one every 3 hours (Now, +3 h, … +21 h). Each: time, icon, temperature.
    - Chart (`St.DrawingArea` + Cairo): today's `temperature_2m` as a line `#FFBE6F` with an area at 14 % opacity, and a dot at Now. The Now point uses `current.temperature_2m`.
    - Day-before line: `temperature_2m` for the same hours one calendar day earlier (§4), grey `#9A9AA2`, dashed. Hidden when `compare-enabled` is off.
-   - Precipitation: one opaque bar per hour inside the chart, above today's area and below the lines; height = `precipitation_probability` of the full chart height, only from 10 %. Reason: one chart reads as a whole (owner decision 2026-12-12). Reason: 1–9 % bars look like noise. Snow (WMO 71–77, 85, 86) `#FFFFFF`, other precipitation `#62A0EA`. Fog (WMO 45, 48): a grey band behind that hour.
+   - Precipitation: one opaque bar per hour inside the chart, above today's area and below the lines; height = `precipitation_probability` of the full chart height, only from 10 %. Reason: one chart reads as a whole (owner decision 2026-12-12). Reason: 1–9 % bars look like noise. Snow (WMO 71–77, 85, 86) `#FFFFFF`, freezing drizzle or rain (WMO 56, 57, 66, 67) `#C061CB`, other precipitation `#62A0EA`. Fog (WMO 45, 48): a grey band behind that hour.
    - Scale for the bars: dotted lines at 100 %, 50 % and 0 %, labels centred on the lines at the right edge; the chart content stops before the labels (owner decision 2026-12-12). Reason: the reader sees at once whether a bar means 10 % or 75 %.
    - Both lines share one temperature scale. The scale includes the day-before line only when it is visible. The scale spans at least 8 °C, widened around the middle. Reason: a 1° change must not fill the whole height (owner check 2026-12-12).
-   - Legend in the title row: "Today" / "Day before" (only with the day-before line). Reason for "Day before": after midnight the line shows today's data. Under the chart: "Rain", "Snow", "Fog", each only when the 24 hours contain it.
+   - Legend in the title row: "Today" / "Day before" (only with the day-before line). Reason for "Day before": after midnight the line shows today's data. Under the chart: "Rain", "Snow", "Freezing rain", "Fog", each only when the 24 hours contain it.
    - No percentage labels. Reason: the bar height shows the chance, and the rain hint (item 2) gives the text.
 5. **7 days**: rows with day name, icon, precipitation chance, low, range bar (shared min/max across the week), high. Today's row shows a white dot at the current temperature. Clicking a row opens **Day detail** for that day.
 6. **Air quality** card: AQI number, level name + coloured dot, "Better than yesterday (41)". Click → Air quality view.
@@ -274,7 +274,7 @@ The popup inherits GNOME Shell styling; only these are custom (put them in `styl
 | 7-day range bars / accent | `#78AEED` |
 | Next hours: today's line | `#FFBE6F`, area 14 % opacity |
 | Next hours: day-before line, fog band | `#9A9AA2` (line dashed, band translucent) |
-| Next hours: rain / snow bars | `#62A0EA` / `#FFFFFF` |
+| Next hours: rain / snow / freezing rain bars | `#62A0EA` / `#FFFFFF` / `#C061CB` |
 | Rain dot | `#62A0EA` |
 | Snow dot | `#FFFFFF` |
 | Air dot / warning | `#FF7800` |
