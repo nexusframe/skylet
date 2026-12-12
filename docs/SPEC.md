@@ -64,7 +64,15 @@ Sections have a fixed order. Width is fixed at ~420 px.
 2. **Current conditions**: large icon, temperature, condition text, "Feels like X° · H Y° L Z°", then 3 fixed **quick-fact chips**: wind (`14 km/h SW`), UV index (`UV 1`), pressure trend (rules in §2.5): "Pressure ↓" for Falling and Falling fast, "Pressure ↑" for Rising and Rising fast, "Pressure steady" without an arrow.
    - Under it, a one-line rain hint: "Rain likely 18:00–20:00". Rule: take the remaining hours of today with `precipitation_probability` ≥ 50 %. Merge consecutive hours into one window. Show the first window only. No such hour: no line.
 3. **Compare with yesterday**: one line, e.g. "**3° warmer than yesterday** · calmer wind". Rules in §4. Hidden when `compare-enabled` is off.
-4. **Next hours**: 8 columns, no scroll (about 47 px each). Reason: 12 columns in ~380 px are too narrow, and horizontal scroll in a `PopupMenu` needs extra code. Each: time, icon, temperature, today's bar, yesterday's ghost bar (thin outline), precipitation chance if > 0. Legend: today / yesterday.
+4. **Next hours**: one chart for the next 24 hours, no scroll (owner decision 2026-12-12). Reason: 24 hours fit in ~380 px as a chart; columns do not.
+   - Above the chart: 8 columns, one every 3 hours (Now, +3 h, … +21 h). Each: time, icon, temperature.
+   - Chart (`St.DrawingArea` + Cairo): today's `temperature_2m` as a line `#FFBE6F` with an area at 14 % opacity, and a dot at Now. The Now point uses `current.temperature_2m`.
+   - Day-before line: `temperature_2m` for the same hours one calendar day earlier (§4), grey `#9A9AA2`, dashed. Hidden when `compare-enabled` is off.
+   - Precipitation: one opaque bar per hour inside the chart, above today's area and below the lines; height = `precipitation_probability` of the full chart height, only from 10 %. Reason: one chart reads as a whole (owner decision 2026-12-12). Reason: 1–9 % bars look like noise. Snow (WMO 71–77, 85, 86) `#FFFFFF`, other precipitation `#62A0EA`. Fog (WMO 45, 48): a grey band behind that hour.
+   - Scale for the bars: dotted lines at 100 %, 50 % and 0 %, labels centred on the lines at the right edge; the chart content stops before the labels (owner decision 2026-12-12). Reason: the reader sees at once whether a bar means 10 % or 75 %.
+   - Both lines share one temperature scale. The scale includes the day-before line only when it is visible. The scale spans at least 8 °C, widened around the middle. Reason: a 1° change must not fill the whole height (owner check 2026-12-12).
+   - Legend in the title row: "Today" / "Day before" (only with the day-before line). Reason for "Day before": after midnight the line shows today's data. Under the chart: "Rain", "Snow", "Fog", each only when the 24 hours contain it.
+   - No percentage labels. Reason: the bar height shows the chance, and the rain hint (item 2) gives the text.
 5. **7 days**: rows with day name, icon, precipitation chance, low, range bar (shared min/max across the week), high. Today's row shows a white dot at the current temperature. Clicking a row opens **Day detail** for that day.
 6. **Air quality** card: AQI number, level name + coloured dot, "Better than yesterday (41)". Click → Air quality view.
 7. **Moon** card: phase icon, phase name, "% lit · full in N days", moonrise and moonset.
@@ -228,7 +236,7 @@ One state at a time:
 - Secondary phrase (pick the strongest one, max one):
   - Wind (km/h): skip if yesterday < 3 km/h. Reason: avoid division by zero. Ratio ≥ 1.3 → "windier"; ≤ 0.7 → "calmer wind".
   - Rain today vs yesterday's total (`precipitation_sum`, mm). "Some" means ≥ 1 mm. None → some: "rain today"; some → none: "dry today".
-- Ghost bars: yesterday's value for the same hours, thin solid outline `#9A9AA2`, next to today's bar. St draws `dashed` like `solid`, so the outline is solid (owner decision 2026-12-03).
+- Day-before line in the Next hours chart (§2.3 item 4): `temperature_2m` one calendar day before each hour, found with the same string rule. It replaced the ghost bars on 2026-12-12; Cairo draws a real dash.
 - Same logic for AQI: "Better/Worse than yesterday (N)" when EAQI differs by ≥ 5.
 
 ---
@@ -263,8 +271,10 @@ The popup inherits GNOME Shell styling; only these are custom (put them in `styl
 
 | Use | Colour |
 |---|---|
-| Today's bars / accent | `#78AEED` |
-| Yesterday ghost bars | outline `#9A9AA2` |
+| 7-day range bars / accent | `#78AEED` |
+| Next hours: today's line | `#FFBE6F`, area 14 % opacity |
+| Next hours: day-before line, fog band | `#9A9AA2` (line dashed, band translucent) |
+| Next hours: rain / snow bars | `#62A0EA` / `#FFFFFF` |
 | Rain dot | `#62A0EA` |
 | Snow dot | `#FFFFFF` |
 | Air dot / warning | `#FF7800` |
@@ -320,5 +330,5 @@ The scope review on 2026-11-29 removed these from v1. Reason: smaller code that 
 - **Day detail charts**: three tabs (temperature, rain, wind) with `St.DrawingArea` + Cairo, pressure sparkline, sun arc. Note: GNOME 46 removed the `Clutter.cairo_*` helpers; use `cr.setSourceRGBA()`. Colours: temperature line `#FFBE6F` (area 14 % opacity), wind line `#57E389`, gusts dashed `#B8B8BE`.
 - **Pollen**: in Europe off-season values are `0.0`; outside Europe they are `null`. Hide on all-`null`; "Off season" when all < 1 grain/m³. No standard thresholds exist; MeteoSwiss classes are one option.
 - **US AQI**: needs its own bands, names and colours (Good, Moderate, Unhealthy for Sensitive Groups, Unhealthy, Very Unhealthy, Hazardous).
-- **Popup customization**: section order and visibility, quick-fact chip choice, hours shown (8/12/24). Note: 12 or 24 hours need a horizontal `St.ScrollView` with mouse-wheel handling; v1 shows 8 without scroll.
+- **Popup customization**: section order and visibility, quick-fact chip choice. Note: the Next hours chart shows 24 hours without scroll since 2026-12-12, so no hours setting is needed.
 - **Panel position** setting (left / center / right).

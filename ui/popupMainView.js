@@ -2,16 +2,18 @@
 // Do NOT upload to extensions.gnome.org (EGO) unless you understand JavaScript
 // and can maintain this code.
 
+import Cairo from 'cairo';
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 import Pango from 'gi://Pango';
+import PangoCairo from 'gi://PangoCairo';
 import St from 'gi://St';
 
 import {gettext as _, ngettext} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {aqiBandName, europeanAqiBand} from '../lib/airQuality.js';
 import {compareAqiWithYesterday, compareWithYesterday} from '../lib/compare.js';
-import {findNowIndex, findRainWindow, nextHours, pressureTrend, sevenDays, todayHighLow, todayMoonTimes} from '../lib/forecast.js';
+import {findNowIndex, findRainWindow, nextHours, pressureTrend, sevenDays, temperatureRange, todayHighLow, todayMoonTimes} from '../lib/forecast.js';
 import {moonPhaseName} from '../lib/moon.js';
 import {formatCompassPoint, formatTemperature, formatTemperatureDifference, formatWindSpeed} from '../lib/units.js';
 import {weatherDescription, weatherIconName} from '../lib/weatherCodes.js';
@@ -21,10 +23,27 @@ const HOUR_ICON_SIZE = 24;
 const MOON_ICON_SIZE = 32;
 const FULL_MOON_PHASE_INDEX = 4;
 const HOUR_COLUMN_COUNT = 8;
-const HOUR_BAR_MAX_HEIGHT = 40;
+const HOUR_COLUMN_STEP = 3;
+const CHART_HOUR_COUNT = 24;
+const GRID_PERCENTS = [100, 50, 0];
+const GRID_ALPHA = 0.25;
+const GRID_LABEL_ALPHA = 0.7;
+const GRID_DASH = [1, 3];
+const GRID_LABEL_GAP = 4;
+const PRECIPITATION_BAR_GAP = 4;
+const PRECIPITATION_MIN_PERCENT = 10;
+const TODAY_COLOR = [1, 0.745, 0.435];
+const DAY_BEFORE_COLOR = [0.604, 0.604, 0.635];
+const RAIN_COLOR = [0.384, 0.627, 0.918];
+const SNOW_COLOR = [1, 1, 1];
+const TODAY_AREA_ALPHA = 0.14;
+const FOG_ALPHA = 0.2;
+const TODAY_LINE_WIDTH = 2;
+const DAY_BEFORE_LINE_WIDTH = 1.5;
+const DAY_BEFORE_DASH = [4, 3];
+const NOW_DOT_RADIUS = 3;
 const CHEVRON_ICON_SIZE = 16;
 const FOOTER_OPACITY = 180;
-const GHOST_BAR_BORDER = 1;
 const DAY_ROW_COUNT = 7;
 const DAY_ICON_SIZE = 24;
 const DAY_BAR_WIDTH = 140;
@@ -207,6 +226,7 @@ class PopupMainView extends St.BoxLayout {
 
     _buildNextHoursSection() {
         const columnsBox = new St.BoxLayout({style_class: 'skylet-hours'});
+        columnsBox.layout_manager.homogeneous = true;
         this._hourColumns = [];
         for (let index = 0; index < HOUR_COLUMN_COUNT; index++) {
             const column = {
@@ -214,32 +234,54 @@ class PopupMainView extends St.BoxLayout {
                 timeLabel: new St.Label({style_class: 'skylet-hour-time', x_align: Clutter.ActorAlign.CENTER}),
                 icon: new St.Icon({icon_size: HOUR_ICON_SIZE, x_align: Clutter.ActorAlign.CENTER}),
                 temperatureLabel: new St.Label({x_align: Clutter.ActorAlign.CENTER}),
-                bars: new St.BoxLayout({style_class: 'skylet-hour-bars', x_align: Clutter.ActorAlign.CENTER}),
-                bar: new St.Widget({style_class: 'skylet-hour-bar'}),
-                ghostBar: new St.Widget({style_class: 'skylet-hour-ghost-bar'}),
-                chanceLabel: new St.Label({style_class: 'skylet-hour-chance', x_align: Clutter.ActorAlign.CENTER}),
             };
             column.box.add_child(column.timeLabel);
             column.box.add_child(column.icon);
             column.box.add_child(column.temperatureLabel);
-            column.bars.add_child(column.bar);
-            column.bars.add_child(column.ghostBar);
-            column.box.add_child(column.bars);
-            column.box.add_child(column.chanceLabel);
             columnsBox.add_child(column.box);
             this._hourColumns.push(column);
         }
 
-        this._hoursLegend = new St.BoxLayout({style_class: 'skylet-hours-legend', y_align: Clutter.ActorAlign.CENTER});
-        this._hoursLegend.add_child(new St.Widget({style_class: 'skylet-legend-today', y_align: Clutter.ActorAlign.CENTER}));
+        const center = Clutter.ActorAlign.CENTER;
+        this._hoursLegend = new St.BoxLayout({style_class: 'skylet-hours-legend', y_align: center});
+        this._hoursLegend.add_child(new St.Widget({style_class: 'skylet-legend-today', y_align: center}));
         // Translators: Label of today's line in the legend and in the 7-day list
-        this._hoursLegend.add_child(new St.Label({text: _('Today'), y_align: Clutter.ActorAlign.CENTER}));
-        this._hoursLegend.add_child(new St.Widget({style_class: 'skylet-legend-yesterday', y_align: Clutter.ActorAlign.CENTER}));
-        this._hoursLegend.add_child(new St.Label({text: _('Yesterday'), y_align: Clutter.ActorAlign.CENTER}));
+        this._hoursLegend.add_child(new St.Label({text: _('Today'), y_align: center}));
+        const dayBeforeSwatch = new St.BoxLayout({style_class: 'skylet-legend-day-before', y_align: center});
+        dayBeforeSwatch.add_child(new St.Widget({style_class: 'skylet-legend-dash', y_align: center}));
+        dayBeforeSwatch.add_child(new St.Widget({style_class: 'skylet-legend-dash', y_align: center}));
+        this._hoursLegend.add_child(dayBeforeSwatch);
+        // Translators: Legend of the dashed line: the same hours one day earlier
+        this._hoursLegend.add_child(new St.Label({text: _('Day before'), y_align: center}));
+
+        this._hoursChart = new St.DrawingArea({style_class: 'skylet-hours-chart', x_expand: true});
+        this._hoursChart.connect('repaint', area => this._drawHoursChart(area));
+        this._chartHours = [];
+        this._chartRange = null;
+        this._chartShowsDayBefore = false;
+
+        this._precipitationLegend = new St.BoxLayout({style_class: 'skylet-hours-legend skylet-precipitation-legend'});
+        this._rainLegendItem = new St.BoxLayout({style_class: 'skylet-hours-legend'});
+        this._rainLegendItem.add_child(new St.Widget({style_class: 'skylet-legend-rain', y_align: center}));
+        // Translators: Legend of the hourly chart
+        this._rainLegendItem.add_child(new St.Label({text: _('Rain'), y_align: center}));
+        this._snowLegendItem = new St.BoxLayout({style_class: 'skylet-hours-legend'});
+        this._snowLegendItem.add_child(new St.Widget({style_class: 'skylet-legend-snow', y_align: center}));
+        // Translators: Legend of the hourly chart
+        this._snowLegendItem.add_child(new St.Label({text: _('Snow'), y_align: center}));
+        this._fogLegendItem = new St.BoxLayout({style_class: 'skylet-hours-legend'});
+        this._fogLegendItem.add_child(new St.Widget({style_class: 'skylet-legend-fog', y_align: center}));
+        // Translators: Legend of the hourly chart
+        this._fogLegendItem.add_child(new St.Label({text: _('Fog'), y_align: center}));
+        this._precipitationLegend.add_child(this._rainLegendItem);
+        this._precipitationLegend.add_child(this._snowLegendItem);
+        this._precipitationLegend.add_child(this._fogLegendItem);
 
         this._nextHoursSection = new St.BoxLayout({vertical: true, style_class: 'skylet-section'});
         const hoursCard = new St.BoxLayout({vertical: true, style_class: 'skylet-card'});
         hoursCard.add_child(columnsBox);
+        hoursCard.add_child(this._hoursChart);
+        hoursCard.add_child(this._precipitationLegend);
 
         const hoursTitle = new St.BoxLayout();
         hoursTitle.add_child(new St.Label({
@@ -508,12 +550,13 @@ class PopupMainView extends St.BoxLayout {
 
     _updateNextHoursSection(forecast, nowIndex, temperatureUnit, compareEnabled) {
         const hours = nextHours(forecast, nowIndex);
+        const showDayBefore = compareEnabled && hours.some(hour => Number.isFinite(hour.yesterdayTemperature));
         this._nextHoursSection.visible = hours.length > 0;
-        this._hoursLegend.visible = compareEnabled && hours.some(hour => hour.yesterdayBarFraction !== null);
+        this._hoursLegend.visible = showDayBefore;
 
         for (const [index, column] of this._hourColumns.entries()) {
-            const hour = hours[index];
-            column.box.visible = hour !== undefined;
+            const hour = hours[index * HOUR_COLUMN_STEP];
+            column.box.opacity = hour === undefined ? 0 : 255;
             if (hour === undefined)
                 continue;
 
@@ -521,21 +564,152 @@ class PopupMainView extends St.BoxLayout {
             column.timeLabel.text = hour.label ?? _('Now');
             column.icon.icon_name = weatherIconName(hour.weatherCode, hour.isDay);
             column.temperatureLabel.text = formatTemperature(hour.temperature, temperatureUnit);
+        }
 
-            const barHeight = Math.round(HOUR_BAR_MAX_HEIGHT * (hour.barFraction ?? 0));
-            column.bar.style = `margin-top: ${HOUR_BAR_MAX_HEIGHT - barHeight}px; height: ${barHeight}px;`;
+        const hasPrecipitation = kind => hours.some(hour => hour.precipitationKind === kind && hour.precipitationProbability >= PRECIPITATION_MIN_PERCENT);
+        this._rainLegendItem.visible = hasPrecipitation('rain');
+        this._snowLegendItem.visible = hasPrecipitation('snow');
+        this._fogLegendItem.visible = hours.some(hour => hour.isFog);
+        this._precipitationLegend.visible = this._rainLegendItem.visible || this._snowLegendItem.visible || this._fogLegendItem.visible;
 
-            column.ghostBar.visible = compareEnabled && hour.yesterdayBarFraction !== null;
-            if (column.ghostBar.visible) {
-                const ghostHeight = Math.max(Math.round(HOUR_BAR_MAX_HEIGHT * hour.yesterdayBarFraction), 2 * GHOST_BAR_BORDER);
-                const innerHeight = ghostHeight - 2 * GHOST_BAR_BORDER;
-                column.ghostBar.style = `margin-top: ${HOUR_BAR_MAX_HEIGHT - ghostHeight}px; height: ${innerHeight}px;`;
+        this._chartHours = hours;
+        this._chartShowsDayBefore = showDayBefore;
+        this._chartRange = temperatureRange(hours, showDayBefore);
+        this._hoursChart.queue_repaint();
+    }
+
+    _drawHoursChart(area) {
+        const cr = area.get_context();
+        const [width, height] = area.get_surface_size();
+        const hours = this._chartHours;
+        const range = this._chartRange;
+        const themeNode = area.get_theme_node();
+        const foreground = themeNode.get_foreground_color();
+        const foregroundRgb = [foreground.red / 255, foreground.green / 255, foreground.blue / 255];
+        const labelLayout = PangoCairo.create_layout(cr);
+        labelLayout.set_font_description(themeNode.get_font());
+        // Translators: %d is a percentage. %% prints the percent sign. Scale mark for the chance of precipitation.
+        const gridLabels = GRID_PERCENTS.map(percent => _('%d%%').format(percent));
+        const labelSizes = gridLabels.map(text => {
+            labelLayout.set_text(text, -1);
+            return labelLayout.get_pixel_extents()[1];
+        });
+        const labelHeight = Math.max(...labelSizes.map(size => size.height));
+        const labelWidth = Math.max(...labelSizes.map(size => size.width));
+
+        const slot = width / CHART_HOUR_COUNT;
+        const plotRight = width - labelWidth - GRID_LABEL_GAP;
+        const lineTop = Math.ceil(labelHeight / 2);
+        const lineBottom = height - Math.ceil(labelHeight / 2);
+        const lineHeight = lineBottom - lineTop;
+        const positionX = index => (index + 1.5) * slot;
+        const percentY = percent => lineBottom - lineHeight * percent / 100;
+        const positionY = temperature => {
+            if (range.max === range.min)
+                return lineTop + lineHeight / 2;
+            return lineBottom - (temperature - range.min) / (range.max - range.min) * lineHeight;
+        };
+
+        cr.setSourceRGBA(...foregroundRgb, GRID_LABEL_ALPHA);
+        for (const [index, percent] of GRID_PERCENTS.entries()) {
+            labelLayout.set_text(gridLabels[index], -1);
+            cr.moveTo(width - labelSizes[index].width, percentY(percent) - labelSizes[index].height / 2);
+            PangoCairo.show_layout(cr, labelLayout);
+        }
+
+        cr.rectangle(0, 0, plotRight, height);
+        cr.clip();
+
+        for (const [index, hour] of hours.entries()) {
+            if (!hour.isFog)
+                continue;
+            cr.setSourceRGBA(...DAY_BEFORE_COLOR, FOG_ALPHA);
+            cr.rectangle(positionX(index) - slot / 2, 0, slot, height);
+            cr.fill();
+        }
+
+        cr.setSourceRGBA(...foregroundRgb, GRID_ALPHA);
+        cr.setLineWidth(1);
+        cr.setDash(GRID_DASH, 0);
+        for (const percent of GRID_PERCENTS) {
+            const gridY = Math.round(percentY(percent)) + 0.5;
+            cr.moveTo(positionX(0) - slot / 2, gridY);
+            cr.lineTo(plotRight, gridY);
+        }
+        cr.stroke();
+        cr.setDash([], 0);
+
+        const traceLine = key => {
+            let drawing = false;
+            for (const [index, hour] of hours.entries()) {
+                if (!Number.isFinite(hour[key])) {
+                    drawing = false;
+                    continue;
+                }
+                if (drawing)
+                    cr.lineTo(positionX(index), positionY(hour[key]));
+                else
+                    cr.moveTo(positionX(index), positionY(hour[key]));
+                drawing = true;
+            }
+        };
+
+        const fillRun = (first, last) => {
+            cr.moveTo(positionX(first), lineBottom);
+            for (let index = first; index <= last; index++)
+                cr.lineTo(positionX(index), positionY(hours[index].temperature));
+            cr.lineTo(positionX(last), lineBottom);
+            cr.closePath();
+            cr.fill();
+        };
+
+        if (range !== null) {
+            cr.setSourceRGBA(...TODAY_COLOR, TODAY_AREA_ALPHA);
+            let runStart = null;
+            for (let index = 0; index <= hours.length; index++) {
+                const finite = index < hours.length && Number.isFinite(hours[index].temperature);
+                if (finite && runStart === null)
+                    runStart = index;
+                if (!finite && runStart !== null) {
+                    fillRun(runStart, index - 1);
+                    runStart = null;
+                }
+            }
+        }
+
+        for (const [index, hour] of hours.entries()) {
+            const probability = hour.precipitationProbability;
+            if (!Number.isFinite(probability) || probability < PRECIPITATION_MIN_PERCENT)
+                continue;
+            const barHeight = Math.round(lineHeight * probability / 100);
+            cr.setSourceRGBA(...(hour.precipitationKind === 'snow' ? SNOW_COLOR : RAIN_COLOR), 1);
+            cr.rectangle(positionX(index) - (slot - PRECIPITATION_BAR_GAP) / 2, lineBottom - barHeight, slot - PRECIPITATION_BAR_GAP, barHeight);
+            cr.fill();
+        }
+
+        if (range !== null) {
+            cr.setLineJoin(Cairo.LineJoin.ROUND);
+            if (this._chartShowsDayBefore) {
+                cr.setSourceRGBA(...DAY_BEFORE_COLOR, 1);
+                cr.setLineWidth(DAY_BEFORE_LINE_WIDTH);
+                cr.setDash(DAY_BEFORE_DASH, 0);
+                traceLine('yesterdayTemperature');
+                cr.stroke();
+                cr.setDash([], 0);
             }
 
-            const chance = hour.precipitationProbability;
-            // Translators: %d is a percentage. %% prints the percent sign. Chance of rain in percent.
-            column.chanceLabel.text = chance > 0 ? _('%d%%').format(Math.round(chance)) : '';
+            cr.setSourceRGBA(...TODAY_COLOR, 1);
+            cr.setLineWidth(TODAY_LINE_WIDTH);
+            traceLine('temperature');
+            cr.stroke();
+
+            if (hours.length > 0 && Number.isFinite(hours[0].temperature)) {
+                cr.arc(positionX(0), positionY(hours[0].temperature), NOW_DOT_RADIUS, 0, 2 * Math.PI);
+                cr.fill();
+            }
         }
+
+        cr.$dispose();
     }
 
     _updateSevenDaysSection(forecast, temperatureUnit) {

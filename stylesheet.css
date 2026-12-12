@@ -45,25 +45,8 @@
     spacing: 2px;
 }
 
-.skylet-hour-time,
-.skylet-hour-chance {
+.skylet-hour-time {
     font-size: 0.85em;
-}
-
-.skylet-hour-bar {
-    width: 8px;
-    border-radius: 4px;
-    background-color: #78AEED;
-}
-
-.skylet-hour-bars {
-    spacing: 2px;
-}
-
-.skylet-hour-ghost-bar {
-    width: 6px;
-    border: 1px solid #9A9AA2;
-    border-radius: 4px;
 }
 
 .skylet-hours-legend {
@@ -72,17 +55,50 @@
 }
 
 .skylet-legend-today {
-    width: 8px;
-    height: 8px;
-    border-radius: 4px;
-    background-color: #78AEED;
+    width: 12px;
+    height: 2px;
+    border-radius: 1px;
+    background-color: #FFBE6F;
 }
 
-.skylet-legend-yesterday {
-    width: 6px;
-    height: 6px;
-    border: 1px solid #9A9AA2;
-    border-radius: 4px;
+.skylet-hours-chart {
+    height: 76px;
+    margin-top: 4px;
+    font-size: 0.7em;
+}
+
+.skylet-legend-day-before {
+    spacing: 2px;
+}
+
+.skylet-legend-dash {
+    width: 4px;
+    height: 2px;
+    background-color: #9A9AA2;
+}
+
+.skylet-legend-rain,
+.skylet-legend-snow,
+.skylet-legend-fog {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+}
+
+.skylet-legend-rain {
+    background-color: #62A0EA;
+}
+
+.skylet-legend-snow {
+    background-color: #FFFFFF;
+}
+
+.skylet-legend-fog {
+    background-color: rgba(154, 154, 162, 0.4);
+}
+
+.skylet-precipitation-legend {
+    margin-top: 6px;
 }
 
 .skylet-day {
