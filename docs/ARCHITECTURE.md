@@ -88,6 +88,8 @@ flowchart TB
     first[ui/firstRunView.js<br/>FirstRunView]
     airv[ui/airQualityView.js<br/>AirQualityView]
     day[ui/dayDetailView.js<br/>DayDetailView]
+    meteo[ui/meteogramView.js<br/>MeteogramView]
+    draw[ui/chartDrawing.js<br/>Cairo helpers]
 
     subgraph lib["lib/ (no toolkit imports)"]
         api[api.js<br/>OpenMeteoClient]
@@ -102,13 +104,15 @@ flowchart TB
 
     ext -- "creates in enable(),<br/>destroys in disable()" --> ind
     ind -- "owns" --> ctl
-    ind -- "owns, switches visibility" --> main & first & airv & day
+    ind -- "owns, switches visibility" --> main & first & airv & day & meteo
     ctl --> api & cachejs & fc & moon
     ctl -- "onChange()" --> ind
     first -- "searchPlaces() via indicator" --> ctl
     main --> fc & cmp & aq & moon & units & wc
     airv --> aq & cmp
     day --> fc & cmp & units & wc
+    meteo --> fc & units & draw
+    main --> draw
     ind --> units & wc
     cachejs --> api
     cmp --> units
@@ -118,7 +122,7 @@ flowchart TB
 ### Ownership and lifetime
 
 - `SkyletExtension.enable()` creates one `SkyletIndicator`. `disable()` destroys it. Nothing else lives at module scope.
-- `SkyletIndicator` owns the controller and the four views. Its `destroy()` removes its idle source, disconnects its signals, destroys the controller, then calls `super.destroy()`. The views are child actors, so `super.destroy()` destroys them.
+- `SkyletIndicator` owns the controller and the five views. Its `destroy()` removes its idle source, disconnects its signals, destroys the controller, then calls `super.destroy()`. The views are child actors, so `super.destroy()` destroys them.
 - `ForecastController` is a plain class, not an actor. It owns three timers, two signal connections, the `Gio.Cancellable` and the `OpenMeteoClient` (Soup session).
 - `FirstRunView` owns its own debounce timer and search cancellable.
 
@@ -127,26 +131,28 @@ flowchart TB
 | File | Does | Does not |
 |---|---|---|
 | `extension.js` | Creates the indicator, adds it to the panel, opens prefs. | Contains no logic. |
-| `ui/indicator.js` | Panel icon, temperature, dots. Holds the popup menu, a scroll view and the four views. Switches between the views. Opens links. | Fetches no data. Calculates no weather values. |
+| `ui/indicator.js` | Panel icon, temperature, dots. Holds the popup menu, a scroll view and the five views. Switches between the views. Opens links. | Fetches no data. Calculates no weather values. |
 | `ui/forecastController.js` | Timers, requests, retries, cache, data state, setting changes. `getState()` returns one object with everything the views need. | Creates no widgets. |
 | `ui/popupMainView.js` | Main popup: rain line, current conditions, comparison line, next hours chart (Cairo: today and day-before lines, precipitation bars, fog bands), 7 days, Air and Moon cards, footer. | Calls no API. |
 | `ui/firstRunView.js` | Location search in the popup when no place is set. | Writes no settings (the indicator calls `savePlace()`). |
 | `ui/airQualityView.js` | AQI number, band, scale with marker and band names, 12 hourly bars, pollutant rows. | — |
 | `ui/dayDetailView.js` | One day: comparison chips and six tiles (wind, pressure, humidity, UV, visibility, sun). | — |
+| `ui/meteogramView.js` | 48 hours in 5 Cairo panels (temperature, precipitation, wind, pressure, clouds) under one time row. | Computes nothing while hidden. |
+| `ui/chartDrawing.js` | Shared Cairo helpers and chart colours: grid lines and labels, lines with gaps, areas, hour bands, vertical lines. | Imports no St or Clutter, so plain `gjs` can load it. |
 | `lib/api.js` | Builds the three requests, checks the response shape, converts places. `savePlace()`. | Keeps no state except the Soup session. |
 | `lib/cache.js` | Reads and writes `forecast.json`. Rejects a cache with another version, other coordinates or an age over 24 h. | — |
-| `lib/forecast.js` | Finds "now" in the hourly data. Today high and low, rain window and rain status, pressure trend, next hours, 7 days, day detail, UV level. | — |
+| `lib/forecast.js` | Finds "now" in the hourly data. Today high and low, rain window and rain status, pressure trend, next hours, meteogram hours and scales, 7 days, day detail, UV level. | — |
 | `lib/compare.js` | Comparison with yesterday (SPEC §4): same hour yesterday, day against day, AQI against yesterday. | — |
 | `lib/airQuality.js` | European AQI bands, band names and meanings, scale position, next AQI hours, pollutant levels. | — |
 | `lib/moon.js` | Phase and illumination from the time. Phase name. Icon index, mirrored for the southern hemisphere. | Uses no network. |
-| `lib/units.js` | Temperature, wind and compass formatting. | — |
+| `lib/units.js` | Temperature and wind conversion, temperature, wind and compass formatting. | — |
 | `lib/weatherCodes.js` | WMO code → description and symbolic icon name. Clear-night check for the moon icon. | — |
 
 Functions in `lib/` that return text take the gettext function `_` as a parameter. Reason: `lib/` cannot import the gettext of the shell or of prefs, because each process has its own.
 
 ### Views in the popup
 
-The popup has one menu item that holds a vertical scroll view. The scroll view holds the four views. Only one view is visible at a time.
+The popup has one menu item that holds a vertical scroll view. The scroll view holds the five views. Only one view is visible at a time.
 
 ```mermaid
 stateDiagram-v2
@@ -157,6 +163,9 @@ stateDiagram-v2
     AirQuality --> Main: back (focus on Air card)
     Main --> DayDetail: click a 7-day row
     DayDetail --> Main: back (focus on the same row)
+    Main --> Meteogram: click Next hours card
+    Meteogram --> Main: back (focus on the card)
+    Meteogram --> Main: menu closes
     AirQuality --> Main: menu closes
     DayDetail --> Main: menu closes
 ```
@@ -242,6 +251,7 @@ Data states:
 | Cache format or maximum age | `lib/cache.js` (`CACHE_VERSION`, `MAX_AGE_MS`) |
 | "Warmer than yesterday" logic | `lib/compare.js`, text in `ui/popupMainView.js` |
 | Next hours, 7 days, rain window, pressure trend | `lib/forecast.js`, layout in `ui/popupMainView.js` |
+| Meteogram panels, scales, colours | `ui/meteogramView.js`, `lib/forecast.js` `meteogramHours()`, `centeredScale()`, `zeroBasedScale()`, `ui/chartDrawing.js` |
 | Air quality bands and colours | `lib/airQuality.js`, colours in `stylesheet.css` |
 | Moon phase math or icons | `lib/moon.js`, `icons/moon-0.svg` … `moon-7.svg` |
 | Weather icon or text for a WMO code | `lib/weatherCodes.js` |

@@ -19,6 +19,7 @@ import {AirQualityView} from './airQualityView.js';
 import {DayDetailView} from './dayDetailView.js';
 import {FirstRunView} from './firstRunView.js';
 import {ForecastController} from './forecastController.js';
+import {MeteogramView} from './meteogramView.js';
 import {PopupMainView} from './popupMainView.js';
 
 const STALE_OPACITY = 128;
@@ -54,7 +55,7 @@ class SkyletIndicator extends PanelMenu.Button {
             this.menu.close();
             openPreferences();
         }, () => this._showAirQualityView(), date => this._showDayDetailView(date),
-            uri => this._openLink(uri));
+            () => this._showMeteogramView(), uri => this._openLink(uri));
         this._hasLocation = this._settings.get_string('location-name') !== '';
         this._firstRunView = new FirstRunView(
             (query, cancellable) => this._controller.searchPlaces(query, cancellable),
@@ -72,6 +73,11 @@ class SkyletIndicator extends PanelMenu.Button {
         this._detailDate = null;
         this._dayDetailView = new DayDetailView(() => this._closeDayDetail(), uri => this._openLink(uri));
         this._dayDetailView.visible = false;
+        this._meteogramView = new MeteogramView(() => {
+            this._showMainView();
+            this._view.focusNextHoursCard();
+        }, uri => this._openLink(uri));
+        this._meteogramView.visible = false;
         const viewItem = new PopupMenu.PopupBaseMenuItem({activate: false, hover: false, can_focus: false});
         viewItem.track_hover = false;
         const viewsBox = new St.BoxLayout({vertical: true});
@@ -79,6 +85,7 @@ class SkyletIndicator extends PanelMenu.Button {
         viewsBox.add_child(this._view);
         viewsBox.add_child(this._airQualityView);
         viewsBox.add_child(this._dayDetailView);
+        viewsBox.add_child(this._meteogramView);
         this._scrollView = new St.ScrollView({
             hscrollbar_policy: St.PolicyType.NEVER,
             vscrollbar_policy: St.PolicyType.AUTOMATIC,
@@ -130,6 +137,7 @@ class SkyletIndicator extends PanelMenu.Button {
     _showMainView() {
         this._airQualityView.visible = false;
         this._dayDetailView.visible = false;
+        this._meteogramView.visible = false;
         this._view.visible = this._hasLocation;
         this._firstRunView.visible = !this._hasLocation;
         this._detailDate = null;
@@ -172,6 +180,19 @@ class SkyletIndicator extends PanelMenu.Button {
             compareEnabled: state.compareEnabled,
             compareThreshold: state.compareThreshold,
         });
+    }
+
+    _showMeteogramView() {
+        if (!this._updateMeteogram(this._controller.getState()))
+            return;
+        this._view.visible = false;
+        this._meteogramView.visible = true;
+        this._scrollToTop();
+        this._meteogramView.focusBackButton();
+    }
+
+    _updateMeteogram(state) {
+        return this._meteogramView.update({forecast: state.forecast, temperatureUnit: state.temperatureUnit, windUnit: state.windUnit});
     }
 
     _showAirQualityView() {
@@ -226,6 +247,8 @@ class SkyletIndicator extends PanelMenu.Button {
         this._airQualityView.update(state.airQuality);
         if (this._detailDate !== null && !this._updateDayDetail(state))
             this._showMainView();
+        if (this._meteogramView.visible && !this._updateMeteogram(state))
+            this._showMainView();
     }
 
     _updateDots(precipitationReason, aqiDot) {
@@ -259,6 +282,7 @@ class SkyletIndicator extends PanelMenu.Button {
         this._settings = null;
         this._airQualityView = null;
         this._dayDetailView = null;
+        this._meteogramView = null;
         this._box = null;
         this._icon = null;
         this._label = null;

@@ -77,6 +77,29 @@
     background-color: #9A9AA2;
 }
 
+.skylet-legend-dash-temperature {
+    background-color: #FFBE6F;
+}
+
+.skylet-legend-dash-gusts {
+    background-color: #B8B8BE;
+}
+
+.skylet-legend-dew-point,
+.skylet-legend-chance {
+    width: 12px;
+    height: 2px;
+    border-radius: 1px;
+}
+
+.skylet-legend-dew-point {
+    background-color: #57E389;
+}
+
+.skylet-legend-chance {
+    background-color: rgba(255, 255, 255, 0.85);
+}
+
 .skylet-legend-rain,
 .skylet-legend-snow,
 .skylet-legend-freezing,
@@ -434,4 +457,30 @@
 
 .skylet-search-note {
     margin-top: 6px;
+}
+
+.skylet-hours-card-content {
+    spacing: 4px;
+}
+
+.skylet-hours-chevron {
+    margin-left: 6px;
+}
+
+.skylet-meteogram-times {
+    margin-top: 12px;
+}
+
+.skylet-meteogram-panel {
+    margin-top: 10px;
+    spacing: 2px;
+}
+
+.skylet-meteogram-title {
+    spacing: 6px;
+}
+
+.skylet-meteogram-chart {
+    height: 56px;
+    font-size: 0.7em;
 }

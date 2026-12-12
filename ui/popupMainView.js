@@ -137,7 +137,7 @@ function secondaryComparisonText(secondary) {
 
 export const PopupMainView = GObject.registerClass(
 class PopupMainView extends St.BoxLayout {
-    constructor(onOpenPreferences, onOpenAirQuality, onOpenDay, onOpenLink) {
+    constructor(onOpenPreferences, onOpenAirQuality, onOpenDay, onOpenMeteogram, onOpenLink) {
         super({vertical: true, style_class: 'skylet-popup'});
 
         this._precipitationReasonLabel = new St.Label({style_class: 'skylet-reason'});
@@ -170,7 +170,7 @@ class PopupMainView extends St.BoxLayout {
 
         this._buildCurrentSection();
         this._buildCompareSection();
-        this._buildNextHoursSection();
+        this._buildNextHoursSection(onOpenMeteogram);
         this._buildSevenDaysSection(onOpenDay);
         this._buildCardsSection(onOpenAirQuality);
         this._buildFooter(onOpenLink);
@@ -219,7 +219,7 @@ class PopupMainView extends St.BoxLayout {
         this.add_child(this._compareSection);
     }
 
-    _buildNextHoursSection() {
+    _buildNextHoursSection(onOpenMeteogram) {
         const columnsBox = new St.BoxLayout({style_class: 'skylet-hours'});
         columnsBox.layout_manager.homogeneous = true;
         this._hourColumns = [];
@@ -278,7 +278,7 @@ class PopupMainView extends St.BoxLayout {
         this._precipitationLegend.add_child(this._fogLegendItem);
 
         this._nextHoursSection = new St.BoxLayout({vertical: true, style_class: 'skylet-section'});
-        const hoursCard = new St.BoxLayout({vertical: true, style_class: 'skylet-card'});
+        const hoursCard = new St.BoxLayout({vertical: true, style_class: 'skylet-hours-card-content'});
         hoursCard.add_child(columnsBox);
         hoursCard.add_child(this._hoursChart);
         hoursCard.add_child(this._precipitationLegend);
@@ -291,9 +291,26 @@ class PopupMainView extends St.BoxLayout {
             y_align: Clutter.ActorAlign.CENTER,
         }));
         hoursTitle.add_child(this._hoursLegend);
+        hoursTitle.add_child(new St.Icon({
+            icon_name: 'go-next-symbolic',
+            icon_size: CHEVRON_ICON_SIZE,
+            y_align: Clutter.ActorAlign.CENTER,
+            style_class: 'skylet-hours-chevron',
+        }));
+
+        // Translators: Name of the view with 48 hours of temperature, precipitation, wind, pressure and clouds
+        const meteogramName = _('Meteogram');
+        this._hoursCardButton = new St.Button({
+            style_class: 'skylet-card skylet-card-button',
+            x_expand: true,
+            can_focus: true,
+            accessible_name: meteogramName,
+            child: hoursCard,
+        });
+        this._hoursCardButton.connect('clicked', () => onOpenMeteogram());
 
         this._nextHoursSection.add_child(hoursTitle);
-        this._nextHoursSection.add_child(hoursCard);
+        this._nextHoursSection.add_child(this._hoursCardButton);
         this.add_child(this._nextHoursSection);
     }
 
@@ -402,6 +419,10 @@ class PopupMainView extends St.BoxLayout {
         this._footerLabel = new St.Button({style_class: 'skylet-footer skylet-footer-link', can_focus: true, x_align: Clutter.ActorAlign.CENTER, child: label});
         this._footerLabel.connect('clicked', () => onOpenLink('https://open-meteo.com/'));
         this.add_child(this._footerLabel);
+    }
+
+    focusNextHoursCard() {
+        this._hoursCardButton.grab_key_focus();
     }
 
     focusAirCard() {
