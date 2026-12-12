@@ -6,11 +6,14 @@ import Cairo from 'cairo';
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 import Pango from 'gi://Pango';
-import PangoCairo from 'gi://PangoCairo';
 import St from 'gi://St';
 
 import {gettext as _, ngettext} from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import {
+    createLabelLayout, drawGridLabels, drawGridLines, fillArea, foregroundRgb, FOG_ALPHA, GREY_COLOR, measureText, PRECIPITATION_COLORS,
+    shadeHours, TEMPERATURE_COLOR, traceLine,
+} from './chartDrawing.js';
 import {aqiBandName, europeanAqiBand} from '../lib/airQuality.js';
 import {compareAqiWithYesterday, compareWithYesterday} from '../lib/compare.js';
 import {findNowIndex, findRainWindow, nextHours, pressureTrend, sevenDays, temperatureRange, todayHighLow, todayMoonTimes} from '../lib/forecast.js';
@@ -26,20 +29,10 @@ const HOUR_COLUMN_COUNT = 8;
 const HOUR_COLUMN_STEP = 3;
 const CHART_HOUR_COUNT = 24;
 const GRID_PERCENTS = [100, 50, 0];
-const GRID_ALPHA = 0.25;
-const GRID_LABEL_ALPHA = 0.7;
-const GRID_DASH = [1, 3];
 const GRID_LABEL_GAP = 4;
 const PRECIPITATION_BAR_GAP = 4;
 const PRECIPITATION_MIN_PERCENT = 10;
-const TODAY_COLOR = [1, 0.745, 0.435];
-const DAY_BEFORE_COLOR = [0.604, 0.604, 0.635];
-const RAIN_COLOR = [0.384, 0.627, 0.918];
-const SNOW_COLOR = [1, 1, 1];
-const FREEZING_COLOR = [0.753, 0.38, 0.796];
-const PRECIPITATION_COLORS = {rain: RAIN_COLOR, snow: SNOW_COLOR, freezing: FREEZING_COLOR};
 const TODAY_AREA_ALPHA = 0.14;
-const FOG_ALPHA = 0.2;
 const TODAY_LINE_WIDTH = 2;
 const DAY_BEFORE_LINE_WIDTH = 1.5;
 const DAY_BEFORE_DASH = [4, 3];
@@ -592,16 +585,12 @@ class PopupMainView extends St.BoxLayout {
         const hours = this._chartHours;
         const range = this._chartRange;
         const themeNode = area.get_theme_node();
-        const foreground = themeNode.get_foreground_color();
-        const foregroundRgb = [foreground.red / 255, foreground.green / 255, foreground.blue / 255];
-        const labelLayout = PangoCairo.create_layout(cr);
-        labelLayout.set_font_description(themeNode.get_font());
-        // Translators: %d is a percentage. %% prints the percent sign. Scale mark for the chance of precipitation.
-        const gridLabels = GRID_PERCENTS.map(percent => _('%d%%').format(percent));
-        const labelSizes = gridLabels.map(text => {
-            labelLayout.set_text(text, -1);
-            return labelLayout.get_pixel_extents()[1];
-        });
+        const foreground = foregroundRgb(themeNode);
+        const labelLayout = createLabelLayout(cr, themeNode);
+        const gridTexts = GRID_PERCENTS.map(percent =>
+            // Translators: %d is a percentage. %% prints the percent sign. Scale mark for the chance of precipitation.
+            _('%d%%').format(percent));
+        const labelSizes = gridTexts.map(text => measureText(labelLayout, text));
         const labelHeight = Math.max(...labelSizes.map(size => size.height));
         const labelWidth = Math.max(...labelSizes.map(size => size.width));
 
@@ -618,71 +607,19 @@ class PopupMainView extends St.BoxLayout {
             return lineBottom - (temperature - range.min) / (range.max - range.min) * lineHeight;
         };
 
-        cr.setSourceRGBA(...foregroundRgb, GRID_LABEL_ALPHA);
-        for (const [index, percent] of GRID_PERCENTS.entries()) {
-            labelLayout.set_text(gridLabels[index], -1);
-            cr.moveTo(width - labelSizes[index].width, percentY(percent) - labelSizes[index].height / 2);
-            PangoCairo.show_layout(cr, labelLayout);
-        }
+        const marks = GRID_PERCENTS.map((percent, index) => ({y: percentY(percent), text: gridTexts[index]}));
+        drawGridLabels(cr, labelLayout, marks, width, foreground);
 
         cr.rectangle(0, 0, plotRight, height);
         cr.clip();
 
-        for (const [index, hour] of hours.entries()) {
-            if (!hour.isFog)
-                continue;
-            cr.setSourceRGBA(...DAY_BEFORE_COLOR, FOG_ALPHA);
-            cr.rectangle(positionX(index) - slot / 2, 0, slot, height);
-            cr.fill();
-        }
-
-        cr.setSourceRGBA(...foregroundRgb, GRID_ALPHA);
-        cr.setLineWidth(1);
-        cr.setDash(GRID_DASH, 0);
-        for (const percent of GRID_PERCENTS) {
-            const gridY = Math.round(percentY(percent)) + 0.5;
-            cr.moveTo(positionX(0) - slot / 2, gridY);
-            cr.lineTo(plotRight, gridY);
-        }
-        cr.stroke();
-        cr.setDash([], 0);
-
-        const traceLine = key => {
-            let drawing = false;
-            for (const [index, hour] of hours.entries()) {
-                if (!Number.isFinite(hour[key])) {
-                    drawing = false;
-                    continue;
-                }
-                if (drawing)
-                    cr.lineTo(positionX(index), positionY(hour[key]));
-                else
-                    cr.moveTo(positionX(index), positionY(hour[key]));
-                drawing = true;
-            }
-        };
-
-        const fillRun = (first, last) => {
-            cr.moveTo(positionX(first), lineBottom);
-            for (let index = first; index <= last; index++)
-                cr.lineTo(positionX(index), positionY(hours[index].temperature));
-            cr.lineTo(positionX(last), lineBottom);
-            cr.closePath();
-            cr.fill();
-        };
+        cr.setSourceRGBA(...GREY_COLOR, FOG_ALPHA);
+        shadeHours(cr, hours.map(hour => hour.isFog), positionX, slot, 0, height);
+        drawGridLines(cr, marks, positionX(0) - slot / 2, plotRight, foreground);
 
         if (range !== null) {
-            cr.setSourceRGBA(...TODAY_COLOR, TODAY_AREA_ALPHA);
-            let runStart = null;
-            for (let index = 0; index <= hours.length; index++) {
-                const finite = index < hours.length && Number.isFinite(hours[index].temperature);
-                if (finite && runStart === null)
-                    runStart = index;
-                if (!finite && runStart !== null) {
-                    fillRun(runStart, index - 1);
-                    runStart = null;
-                }
-            }
+            cr.setSourceRGBA(...TEMPERATURE_COLOR, TODAY_AREA_ALPHA);
+            fillArea(cr, hours.map(hour => hour.temperature), positionX, positionY, lineBottom);
         }
 
         for (const [index, hour] of hours.entries()) {
@@ -698,17 +635,17 @@ class PopupMainView extends St.BoxLayout {
         if (range !== null) {
             cr.setLineJoin(Cairo.LineJoin.ROUND);
             if (this._chartShowsDayBefore) {
-                cr.setSourceRGBA(...DAY_BEFORE_COLOR, 1);
+                cr.setSourceRGBA(...GREY_COLOR, 1);
                 cr.setLineWidth(DAY_BEFORE_LINE_WIDTH);
                 cr.setDash(DAY_BEFORE_DASH, 0);
-                traceLine('yesterdayTemperature');
+                traceLine(cr, hours.map(hour => hour.yesterdayTemperature), positionX, positionY);
                 cr.stroke();
                 cr.setDash([], 0);
             }
 
-            cr.setSourceRGBA(...TODAY_COLOR, 1);
+            cr.setSourceRGBA(...TEMPERATURE_COLOR, 1);
             cr.setLineWidth(TODAY_LINE_WIDTH);
-            traceLine('temperature');
+            traceLine(cr, hours.map(hour => hour.temperature), positionX, positionY);
             cr.stroke();
 
             if (hours.length > 0 && Number.isFinite(hours[0].temperature)) {
