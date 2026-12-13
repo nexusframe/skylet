@@ -116,18 +116,18 @@ Pages:
 - **About**: version, data sources and attribution, license.
 
 ### 2.7 Meteogram view
-Back button ("← Meteogram") returns to the main view; focus goes back to the Next hours card. Closing the menu resets to the main view.
-- 45 hours from the Now slot (Now to +44 h; fewer when the data ends earlier) on a 48-slot axis. Hour `i` sits at `x = (i + 3) × plotWidth / 48`. Reason: hours +45 to +47 would fall on or past the label column. `plotWidth` is the drawing width minus a 28 px column for the value labels at the right edge. Reason: hour `6k` is the centre of time column `k`, and all panels line up.
-- Time row above the panels: 8 St labels, one every 6 hours: "Now", then `HH:MM`; an hour at 00:00 shows the short weekday name instead. The row has the same 28 px right margin.
-- 5 panels, each an St title row (name, unit, legend) and one `St.DrawingArea` (72 px):
-  1. **Temperature** (user's unit): `temperature_2m` solid `#FFBE6F` (2 px), `apparent_temperature` dashed `#FFBE6F` (1.5 px), `dew_point_2m` `#57E389` (1 px). Legend: "Feels like", "Dew point". Scale centred, at least 8 °C (converted to the user's unit).
-  2. **Precipitation** (mm): one bar per hour for `precipitation` ≥ 0.1 mm, coloured by kind (§2.3 item 4 rule and colours). `precipitation_probability` as a line in the foreground colour on the same three grid lines (0 / 50 / 100 %). Legend: "Chance 0–100 %", plus "Snow" / "Freezing rain" when the 48 hours contain them. Scale from 0, top at least 2 mm. Reason: one label column only (no second axis).
-  3. **Wind** (user's unit): `wind_speed_10m` solid `#57E389`, `wind_gusts_10m` dashed `#B8B8BE`. An arrow every 3 hours in a 12 px band at the top; the arrow points where the wind blows to (`wind_direction_10m` + 180°). Legend: "Gusts". Scale from 0, top at least 20 km/h (converted).
-  4. **Pressure** (hPa): `pressure_msl` line in the foreground colour. Scale centred, at least 10 hPa.
-  5. **Clouds** (%): `cloud_cover` as an area `#9A9AA2` (alpha 0.45, 1 px top line), scale 0–100 %. Fog hours (WMO 45, 48) as a band, as in §2.3 item 4; legend "Fog" when the 48 hours contain fog.
-- Every panel: night hours (`is_day` = 0) shaded black at alpha 0.2; a dotted vertical line at each 00:00; 3 dotted grid lines (bottom, middle, top) with whole-number labels centred on them in the label column. Values are drawn in the display unit; a scale end is a whole number and the span is even, so the middle line is whole too.
+Back button ("← Meteogram") returns to the main view; focus goes back to the Next hours card. Closing the menu resets to the main view. Look: ICM-style fills, backgrounds and legends (owner decision 2026-12-13, option 3).
+- 45 hours from the Now slot (Now to +44 h; fewer when the data ends earlier) on a 48-slot axis. Each drawing area has a 28 px value-label column on the left and on the right; `plotWidth` = width − 56. Hour `i` sits at `x = 28 + (i + 3) × plotWidth / 48`. Reason: hour `6k` is the centre of time column `k`, all panels line up, and hours +45 to +47 would fall on the label column.
+- Time row above the panels: 8 St labels, one every 6 hours: "Now", then `HH:MM`; an hour at 00:00 shows the short weekday name instead. The row has the same 28 px margins on both sides.
+- 5 panels, each an St title row (name, unit), one `St.DrawingArea` (72 px) and an St legend row under it. The legend names every series of the panel; items for rain, snow, freezing rain and fog show only when the hours contain them. Pressure has no legend (one series).
+  1. **Temperature** (user's unit): `temperature_2m` solid `#FFBE6F` (2 px), `apparent_temperature` dashed `#FFBE6F` (1.5 px), `dew_point_2m` `#57E389` (1 px). Legend: "Temperature", "Feels like", "Dew point". Scale centred, at least 8 °C (converted to the user's unit).
+  2. **Precipitation** (mm): one bar per hour for `precipitation` ≥ 0.1 mm, coloured by kind (§2.3 item 4 rule and colours). `precipitation_probability` as a line in the foreground colour. Left labels: mm (scale from 0, top at least 2 mm). Right labels: chance 0 / 50 / 100 % on the same grid lines. Legend: "Rain", "Snow", "Freezing rain" (when present), "Chance".
+  3. **Wind** (user's unit): `wind_speed_10m` solid `#57E389` with an area under it, `wind_gusts_10m` dashed `#B8B8BE`. An arrow every 3 hours in a 12 px band at the top; the arrow points where the wind blows to (`wind_direction_10m` + 180°). Legend: "Wind", "Gusts". Scale from 0, top at least 20 km/h (converted).
+  4. **Pressure** (hPa): `pressure_msl` line in the foreground colour with an area under it. Scale centred, at least 10 hPa.
+  5. **Clouds**: three rows, `cloud_cover_high` on top, `cloud_cover_mid` in the middle, `cloud_cover_low` at the bottom; one cell per hour, foreground colour at alpha 0.85 × cover / 100. The label columns name the rows ("High", "Mid", "Low", at most 4 characters). Fog hours (WMO 45, 48) as a band behind the cells. Legend: "Cover 0–100 %" (gradient swatch), "Fog" (when present). Reason: overlapping layer areas blend into one grey mass at full cover (render 2026-12-13, owner choice B). Open-Meteo gives no cloud base height and no cloud type (tested 2026-12-13: `cloud_base` returns only `null`).
+- Every panel: day hours (`is_day` = 1) on a sky tint, night hours on a dark band; a dotted vertical line at each 00:00; 3 dotted grid lines (bottom, middle, top) with whole-number labels centred on them in both label columns. Values are drawn in the display unit; a scale end is a whole number and the span is even, so the middle line is whole too.
 - The Now hour uses `current` for temperature, feels-like, wind speed, gusts, direction, pressure, weather code and `is_day`; the other values come from `hourly`.
-- A missing value breaks a line (no drop to zero). A panel without any finite value shows only its grid.
+- A missing value breaks a line (no drop to zero). A panel without any finite value shows only its background.
 - Drawn only while the view is visible. Reason: the main popup must not get slower.
 - No hover, no tooltips, no zoom, no settings.
 - Footer: "Weather data: Open-Meteo" (link).
@@ -159,8 +159,9 @@ forecast_days=7
 current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,
         wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,uv_index
 hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,
-       weather_code,is_day,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,
-       pressure_msl,relative_humidity_2m,dew_point_2m,visibility,uv_index
+       weather_code,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m,
+       pressure_msl,relative_humidity_2m,dew_point_2m,visibility,uv_index,
+       cloud_cover_low,cloud_cover_mid,cloud_cover_high
 daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,
       precipitation_probability_max,sunrise,sunset,daylight_duration,uv_index_max,
       wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,
@@ -293,9 +294,10 @@ The popup inherits GNOME Shell styling; only these are custom (put them in `styl
 | Next hours: today's line | `#FFBE6F`, area 14 % opacity |
 | Next hours: day-before line, fog band | `#9A9AA2` (line dashed, band translucent) |
 | Meteogram: dew point, wind / gusts | `#57E389` / `#B8B8BE` (gusts dashed) |
-| Meteogram: night shading | black, alpha 0.2 |
+| Meteogram: day tint / night band | `#99C1F1` alpha 0.1 / black alpha 0.25 |
+| Meteogram: areas under wind / pressure | `#57E389` alpha 0.22 / foreground alpha 0.12 |
 | Meteogram: midnight lines, chance and pressure lines | foreground colour (alpha 0.35 dotted / 0.85 / 1) |
-| Meteogram: cloud area | `#9A9AA2`, alpha 0.45 |
+| Meteogram: cloud layer cells | foreground colour, alpha 0.85 × cover / 100 |
 | Next hours: rain / snow / freezing rain bars | `#62A0EA` / `#FFFFFF` / `#C061CB` |
 | Rain dot | `#62A0EA` |
 | Snow dot | `#FFFFFF` |

@@ -33,11 +33,11 @@ export function measureText(layout, text) {
     return {width, height};
 }
 
-export function drawGridLabels(cr, layout, marks, right, rgb) {
+export function drawGridLabels(cr, layout, marks, x, rgb, alignLeft = false) {
     cr.setSourceRGBA(...rgb, GRID_LABEL_ALPHA);
     for (const mark of marks) {
         const size = measureText(layout, mark.text);
-        cr.moveTo(right - size.width, mark.y - size.height / 2);
+        cr.moveTo(alignLeft ? x : x - size.width, mark.y - size.height / 2);
         PangoCairo.show_layout(cr, layout);
     }
 }

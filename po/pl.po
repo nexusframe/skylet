@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Skylet 0.1\n"
 "Report-Msgid-Bugs-To: https://github.com/nexusframe/skylet/issues\n"
-"POT-Creation-Date: 2026-12-12 23:23+0100\n"
+"POT-Creation-Date: 2026-12-13 15:25+0100\n"
 "PO-Revision-Date: 2026-12-03 18:00+0100\n"
 "Last-Translator: nexusframe\n"
 "Language-Team: Polish\n"
@@ -174,7 +174,7 @@ msgstr "Pochmurno"
 
 #. Translators: Weather condition name
 #. Translators: Legend of the hourly chart
-#: lib/weatherCodes.js:42 ui/meteogramView.js:116 ui/popupMainView.js:274
+#: lib/weatherCodes.js:42 ui/meteogramView.js:140 ui/popupMainView.js:274
 msgid "Fog"
 msgstr "Mgła"
 
@@ -184,7 +184,7 @@ msgstr "Mżawka"
 
 #. Translators: Weather condition name, e.g. Rain
 #. Translators: Legend of the hourly chart
-#: lib/weatherCodes.js:47 ui/popupMainView.js:262
+#: lib/weatherCodes.js:47 ui/meteogramView.js:119 ui/popupMainView.js:262
 msgid "Rain"
 msgstr "Deszcz"
 
@@ -194,7 +194,7 @@ msgid "Showers"
 msgstr "Przelotne opady"
 
 #. Translators: Legend of the hourly chart
-#: lib/weatherCodes.js:52 ui/meteogramView.js:110 ui/popupMainView.js:266
+#: lib/weatherCodes.js:52 ui/meteogramView.js:121 ui/popupMainView.js:266
 msgid "Snow"
 msgstr "Śnieg"
 
@@ -262,7 +262,7 @@ msgstr "Gorzej niż wczoraj (%d)"
 
 #. Translators: Label of the current hour in the hourly air quality forecast
 #. Translators: Label of the current hour in the hourly forecast
-#: ui/airQualityView.js:295 ui/meteogramView.js:207 ui/popupMainView.js:585
+#: ui/airQualityView.js:295 ui/meteogramView.js:238 ui/popupMainView.js:585
 msgid "Now"
 msgstr "Teraz"
 
@@ -410,18 +410,19 @@ msgstr "%s km"
 msgid "Daylight %d h %d min"
 msgstr "Dzień trwa %d h %d min"
 
-#: ui/dayDetailView.js:139 ui/meteogramView.js:68
+#: ui/dayDetailView.js:139 ui/meteogramView.js:77
 msgid "Weather data: Open-Meteo"
 msgstr "Dane o pogodzie: Open-Meteo"
 
 #. Translators: Title of the tile with wind speed and direction
+#. Translators: Legend of a meteogram panel
 #. Translators: Title of a meteogram panel
-#: ui/dayDetailView.js:209 ui/meteogramView.js:123
+#: ui/dayDetailView.js:209 ui/meteogramView.js:127 ui/meteogramView.js:147
 msgid "Wind"
 msgstr "Wiatr"
 
 #. Translators: Title of a meteogram panel
-#: ui/dayDetailView.js:214 ui/meteogramView.js:125
+#: ui/dayDetailView.js:214 ui/meteogramView.js:149
 msgid "Pressure"
 msgstr "Ciśnienie"
 
@@ -493,7 +494,7 @@ msgstr "%d hPa"
 #. Translators: %d is a percentage. %% prints the percent sign. Humidity in percent.
 #. Translators: %d is a percentage. %% prints the percent sign. Scale mark for the chance of precipitation.
 #. Translators: %d is a percentage. %% prints the percent sign. Chance of rain in percent.
-#: ui/dayDetailView.js:320 ui/popupMainView.js:613 ui/popupMainView.js:700
+#: ui/dayDetailView.js:320 ui/meteogramView.js:292 ui/popupMainView.js:613 ui/popupMainView.js:700
 #, javascript-format
 msgid "%d%%"
 msgstr "%d%%"
@@ -540,58 +541,82 @@ msgid "No places found"
 msgstr "Nie znaleziono miejsc"
 
 #. Translators: Name of the view with 48 hours of temperature, precipitation, wind, pressure and clouds
-#: ui/meteogramView.js:78 ui/popupMainView.js:302
+#: ui/meteogramView.js:87 ui/popupMainView.js:302
 msgid "Meteogram"
 msgstr "Meteogram"
 
 #. Translators: Legend of a meteogram panel
+#. Translators: Title of a meteogram panel
+#: ui/meteogramView.js:113 ui/meteogramView.js:143 prefs/generalPage.js:36
+msgid "Temperature"
+msgstr "Temperatura"
+
+#. Translators: Legend of a meteogram panel
 #. Translators: Options for the temperature used in the yesterday comparison: apparent temperature or measured temperature
-#: ui/meteogramView.js:104 prefs/generalPage.js:132
+#: ui/meteogramView.js:115 prefs/generalPage.js:132
 msgid "Feels like"
 msgstr "Odczuwalna"
 
 #. Translators: Legend of a meteogram panel
-#: ui/meteogramView.js:106
+#: ui/meteogramView.js:117
 msgid "Dew point"
 msgstr "Punkt rosy"
 
-#. Translators: Legend of a meteogram panel. The chance of precipitation in percent.
-#: ui/meteogramView.js:108
-msgid "Chance 0–100 %"
-msgstr "Szansa 0–100 %"
-
 #. Translators: Legend of the hourly chart: rain or drizzle that freezes on the ground
-#: ui/meteogramView.js:112 ui/popupMainView.js:270
+#: ui/meteogramView.js:123 ui/popupMainView.js:270
 msgid "Freezing rain"
 msgstr "Marznący deszcz"
 
+#. Translators: Legend of a meteogram panel: line of the chance of precipitation
+#: ui/meteogramView.js:125
+msgid "Chance"
+msgstr "Szansa"
+
 #. Translators: Legend of a meteogram panel. Wind gusts are short strong wind peaks.
-#: ui/meteogramView.js:114
+#: ui/meteogramView.js:129
 msgid "Gusts"
 msgstr "Porywy"
 
-#. Translators: Title of a meteogram panel
-#: ui/meteogramView.js:119 prefs/generalPage.js:36
-msgid "Temperature"
-msgstr "Temperatura"
+#. Translators: Row name in the meteogram cloud panel: cloud layer high in the sky. At most 4 characters.
+#: ui/meteogramView.js:131
+msgctxt "cloud layer, short"
+msgid "High"
+msgstr "Wys."
+
+#. Translators: Row name in the meteogram cloud panel: cloud layer at medium height. At most 4 characters.
+#: ui/meteogramView.js:133
+msgctxt "cloud layer, short"
+msgid "Mid"
+msgstr "Śr."
+
+#. Translators: Row name in the meteogram cloud panel: cloud layer close to the ground. At most 4 characters.
+#: ui/meteogramView.js:135
+msgctxt "cloud layer, short"
+msgid "Low"
+msgstr "Nis."
+
+#. Translators: Legend of the meteogram cloud panel: a brighter cell means more cloud cover in that layer
+#: ui/meteogramView.js:137
+msgid "Cover 0–100 %"
+msgstr "Pokrycie 0–100 %"
 
 #. Translators: Title of a meteogram panel
-#: ui/meteogramView.js:121
+#: ui/meteogramView.js:145
 msgid "Precipitation"
 msgstr "Opady"
 
 #. Translators: Title of a meteogram panel
-#: ui/meteogramView.js:127
+#: ui/meteogramView.js:151
 msgid "Clouds"
 msgstr "Zachmurzenie"
 
 #. Translators: Millimetres of precipitation
-#: ui/meteogramView.js:216
+#: ui/meteogramView.js:247
 msgid "mm"
 msgstr "mm"
 
 #. Translators: Hectopascal, unit of air pressure
-#: ui/meteogramView.js:219
+#: ui/meteogramView.js:250
 msgid "hPa"
 msgstr "hPa"
 
