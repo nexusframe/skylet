@@ -278,7 +278,7 @@ class PopupMainView extends St.BoxLayout {
         this._precipitationLegend.add_child(this._fogLegendItem);
 
         this._nextHoursSection = new St.BoxLayout({vertical: true, style_class: 'skylet-section'});
-        const hoursCard = new St.BoxLayout({vertical: true, style_class: 'skylet-hours-card-content'});
+        const hoursCard = new St.BoxLayout({vertical: true, x_expand: true, style_class: 'skylet-hours-card-content'});
         hoursCard.add_child(columnsBox);
         hoursCard.add_child(this._hoursChart);
         hoursCard.add_child(this._precipitationLegend);
