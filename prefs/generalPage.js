@@ -10,7 +10,6 @@ import Gtk from 'gi://Gtk';
 import {gettext as _, ngettext} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {celsiusFromTemperatureDifference, wholeTemperatureDifference} from '../lib/units.js';
-import {addLinkRow} from './aboutPage.js';
 import {LocationDialog} from './locationDialog.js';
 
 const REFRESH_INTERVALS = [15, 30, 60];
@@ -90,7 +89,7 @@ function addThresholdRow(group, settings) {
 
 export const GeneralPage = GObject.registerClass(
 class GeneralPage extends Adw.PreferencesPage {
-    constructor(settings, versionName, donations) {
+    constructor(settings, versionName) {
         super({title: _('General'), icon_name: 'preferences-system-symbolic'});
 
         const locationGroup = new Adw.PreferencesGroup({title: _('Location')});
@@ -142,14 +141,5 @@ class GeneralPage extends Adw.PreferencesPage {
             REFRESH_INTERVALS,
             settings.get_uint('refresh-interval'),
             value => settings.set_uint('refresh-interval', value));
-
-        const supportGroup = new Adw.PreferencesGroup({title: _('Support')});
-        this.add(supportGroup);
-        if (donations.buymeacoffee !== undefined)
-            // Translators: Subtitle of the donation links
-            addLinkRow(supportGroup, 'Buy Me a Coffee', _('Support the development'), `https://buymeacoffee.com/${donations.buymeacoffee}`);
-        if (donations.kofi !== undefined)
-            addLinkRow(supportGroup, 'Ko-fi', _('Support the development'), `https://ko-fi.com/${donations.kofi}`);
-        addLinkRow(supportGroup, _('Report a problem'), 'github.com/nexusframe/skylet/issues', 'https://github.com/nexusframe/skylet/issues');
     }
 });

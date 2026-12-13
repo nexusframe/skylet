@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Skylet 0.1\n"
 "Report-Msgid-Bugs-To: https://github.com/nexusframe/skylet/issues\n"
-"POT-Creation-Date: 2026-12-13 17:44+0100\n"
+"POT-Creation-Date: 2026-12-13 18:44+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -107,19 +107,19 @@ msgid "Waning crescent"
 msgstr ""
 
 #. Translators: Wind speed units: kilometres per hour, metres per second, miles per hour, knots
-#: lib/units.js:39 prefs/generalPage.js:121
+#: lib/units.js:39 prefs/generalPage.js:120
 msgid "km/h"
 msgstr ""
 
-#: lib/units.js:39 prefs/generalPage.js:121
+#: lib/units.js:39 prefs/generalPage.js:120
 msgid "m/s"
 msgstr ""
 
-#: lib/units.js:39 prefs/generalPage.js:121
+#: lib/units.js:39 prefs/generalPage.js:120
 msgid "mph"
 msgstr ""
 
-#: lib/units.js:39 prefs/generalPage.js:121
+#: lib/units.js:39 prefs/generalPage.js:120
 msgid "kn"
 msgstr ""
 
@@ -174,7 +174,7 @@ msgstr ""
 
 #. Translators: Weather condition name
 #. Translators: Legend of the hourly chart
-#: lib/weatherCodes.js:42 ui/meteogramView.js:149 ui/popupMainView.js:274
+#: lib/weatherCodes.js:42 ui/meteogramView.js:149 ui/popupMainView.js:276
 msgid "Fog"
 msgstr ""
 
@@ -184,7 +184,7 @@ msgstr ""
 
 #. Translators: Weather condition name, e.g. Rain
 #. Translators: Legend of the hourly chart
-#: lib/weatherCodes.js:47 ui/meteogramView.js:126 ui/popupMainView.js:262
+#: lib/weatherCodes.js:47 ui/meteogramView.js:126 ui/popupMainView.js:264
 msgid "Rain"
 msgstr ""
 
@@ -194,7 +194,7 @@ msgid "Showers"
 msgstr ""
 
 #. Translators: Legend of the hourly chart
-#: lib/weatherCodes.js:52 ui/meteogramView.js:128 ui/popupMainView.js:266
+#: lib/weatherCodes.js:52 ui/meteogramView.js:128 ui/popupMainView.js:268
 msgid "Snow"
 msgstr ""
 
@@ -224,7 +224,7 @@ msgstr ""
 msgid "Ozone"
 msgstr ""
 
-#: ui/airQualityView.js:74 ui/popupMainView.js:369
+#: ui/airQualityView.js:74 ui/popupMainView.js:371
 msgid "Air data unavailable"
 msgstr ""
 
@@ -232,7 +232,7 @@ msgstr ""
 msgid "Air quality: CAMS European Air Quality Forecast via Open-Meteo"
 msgstr ""
 
-#: ui/airQualityView.js:97 ui/popupMainView.js:378
+#: ui/airQualityView.js:97 ui/popupMainView.js:380
 msgid "Air quality"
 msgstr ""
 
@@ -250,19 +250,19 @@ msgid "Pollutants"
 msgstr ""
 
 #. Translators: %d is the European AQI value of yesterday
-#: ui/airQualityView.js:265 ui/popupMainView.js:518
+#: ui/airQualityView.js:265 ui/popupMainView.js:551
 #, javascript-format
 msgid "Better than yesterday (%d)"
 msgstr ""
 
-#: ui/airQualityView.js:265 ui/popupMainView.js:518
+#: ui/airQualityView.js:265 ui/popupMainView.js:551
 #, javascript-format
 msgid "Worse than yesterday (%d)"
 msgstr ""
 
 #. Translators: Label of the current hour in the hourly air quality forecast
 #. Translators: Label of the current hour in the hourly forecast
-#: ui/airQualityView.js:295 ui/meteogramView.js:250 ui/popupMainView.js:585
+#: ui/airQualityView.js:295 ui/meteogramView.js:250 ui/popupMainView.js:618
 msgid "Now"
 msgstr ""
 
@@ -282,12 +282,12 @@ msgid "About as warm as today"
 msgstr ""
 
 #. Translators: %s is the temperature difference, e.g. 8°
-#: ui/dayDetailView.js:35 ui/popupMainView.js:100
+#: ui/dayDetailView.js:35 ui/popupMainView.js:102
 #, javascript-format
 msgid "Much warmer than yesterday (%s)"
 msgstr ""
 
-#: ui/dayDetailView.js:35 ui/popupMainView.js:100
+#: ui/dayDetailView.js:35 ui/popupMainView.js:102
 #, javascript-format
 msgid "Much colder than yesterday (%s)"
 msgstr ""
@@ -304,12 +304,12 @@ msgid "Much colder than today (%s)"
 msgstr ""
 
 #. Translators: %s is the temperature difference, e.g. 3°
-#: ui/dayDetailView.js:41 ui/popupMainView.js:102
+#: ui/dayDetailView.js:41 ui/popupMainView.js:104
 #, javascript-format
 msgid "%s warmer than yesterday"
 msgstr ""
 
-#: ui/dayDetailView.js:41 ui/popupMainView.js:102
+#: ui/dayDetailView.js:41 ui/popupMainView.js:104
 #, javascript-format
 msgid "%s colder than yesterday"
 msgstr ""
@@ -494,7 +494,7 @@ msgstr ""
 #. Translators: %d is a percentage. %% prints the percent sign. Humidity in percent.
 #. Translators: %d is a percentage. %% prints the percent sign. Scale mark for the chance of precipitation.
 #. Translators: %d is a percentage. %% prints the percent sign. Chance of rain in percent.
-#: ui/dayDetailView.js:320 ui/meteogramView.js:311 ui/popupMainView.js:613 ui/popupMainView.js:700
+#: ui/dayDetailView.js:320 ui/meteogramView.js:311 ui/popupMainView.js:646 ui/popupMainView.js:733
 #, javascript-format
 msgid "%d%%"
 msgstr ""
@@ -541,19 +541,19 @@ msgid "No places found"
 msgstr ""
 
 #. Translators: Name of the view with 48 hours of temperature, precipitation, wind, pressure and clouds
-#: ui/meteogramView.js:94 ui/popupMainView.js:302
+#: ui/meteogramView.js:94 ui/popupMainView.js:304
 msgid "Meteogram"
 msgstr ""
 
 #. Translators: Legend of a meteogram panel
 #. Translators: Title of a meteogram panel
-#: ui/meteogramView.js:120 ui/meteogramView.js:152 prefs/generalPage.js:36
+#: ui/meteogramView.js:120 ui/meteogramView.js:152 prefs/generalPage.js:35
 msgid "Temperature"
 msgstr ""
 
 #. Translators: Legend of a meteogram panel
 #. Translators: Options for the temperature used in the yesterday comparison: apparent temperature or measured temperature
-#: ui/meteogramView.js:122 prefs/generalPage.js:132
+#: ui/meteogramView.js:122 prefs/generalPage.js:131
 msgid "Feels like"
 msgstr ""
 
@@ -563,7 +563,7 @@ msgid "Dew point"
 msgstr ""
 
 #. Translators: Legend of the hourly chart: rain or drizzle that freezes on the ground
-#: ui/meteogramView.js:130 ui/popupMainView.js:270
+#: ui/meteogramView.js:130 ui/popupMainView.js:272
 msgid "Freezing rain"
 msgstr ""
 
@@ -626,16 +626,16 @@ msgid "hPa"
 msgstr ""
 
 #. Translators: Shown while the first forecast loads
-#: ui/popupMainView.js:53
+#: ui/popupMainView.js:55
 msgid "Loading…"
 msgstr ""
 
-#: ui/popupMainView.js:55
+#: ui/popupMainView.js:57
 msgid "Updated just now"
 msgstr ""
 
 #. Translators: %d is the number of minutes since the last update
-#: ui/popupMainView.js:58
+#: ui/popupMainView.js:60
 #, javascript-format
 msgid "Updated %d min ago"
 msgid_plural "Updated %d min ago"
@@ -643,7 +643,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. Translators: %d is the number of hours since the last update. h is hours.
-#: ui/popupMainView.js:62
+#: ui/popupMainView.js:64
 #, javascript-format
 msgid "Updated %d h ago"
 msgid_plural "Updated %d h ago"
@@ -651,134 +651,139 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. Translators: Shown in the popup while it snows.
-#: ui/popupMainView.js:69
+#: ui/popupMainView.js:71
 msgid "Snowing now"
 msgstr ""
 
 #. Translators: Shown in the popup when snow starts within 15 minutes. min is minutes.
-#: ui/popupMainView.js:71
+#: ui/popupMainView.js:73
 msgid "Snow in 15 min"
 msgstr ""
 
 #. Translators: Shown in the popup while it rains.
-#: ui/popupMainView.js:75
+#: ui/popupMainView.js:77
 msgid "Raining now"
 msgstr ""
 
 #. Translators: Shown in the popup when rain starts within 15 minutes. min is minutes.
-#: ui/popupMainView.js:77
+#: ui/popupMainView.js:79
 msgid "Rain in 15 min"
 msgstr ""
 
 #. Translators: Air pressure is falling. The arrow points down.
-#: ui/popupMainView.js:85
+#: ui/popupMainView.js:87
 msgid "Pressure ↓"
 msgstr ""
 
 #. Translators: Air pressure is rising. The arrow points up.
-#: ui/popupMainView.js:89
+#: ui/popupMainView.js:91
 msgid "Pressure ↑"
 msgstr ""
 
 #. Translators: Air pressure does not change
-#: ui/popupMainView.js:92
+#: ui/popupMainView.js:94
 msgid "Pressure steady"
 msgstr ""
 
 #. Translators: Short phrase after a dot, e.g. · windier. It compares wind with yesterday.
-#: ui/popupMainView.js:109
+#: ui/popupMainView.js:111
 msgid "windier"
 msgstr ""
 
 #. Translators: Short phrase after a dot. It compares wind with yesterday.
-#: ui/popupMainView.js:112
+#: ui/popupMainView.js:114
 msgid "calmer wind"
 msgstr ""
 
 #. Translators: Short phrase after a dot. It compares rain with yesterday.
-#: ui/popupMainView.js:115
+#: ui/popupMainView.js:117
 msgid "rain today"
 msgstr ""
 
 #. Translators: Short phrase after a dot. It compares rain with yesterday.
-#: ui/popupMainView.js:119
+#: ui/popupMainView.js:121
 msgid "dry today"
 msgstr ""
 
-#: ui/popupMainView.js:126
+#: ui/popupMainView.js:128
 msgid "Windier than yesterday"
 msgstr ""
 
-#: ui/popupMainView.js:128
+#: ui/popupMainView.js:130
 msgid "Calmer wind than yesterday"
 msgstr ""
 
-#: ui/popupMainView.js:130
+#: ui/popupMainView.js:132
 msgid "Rain today"
 msgstr ""
 
-#: ui/popupMainView.js:132
+#: ui/popupMainView.js:134
 msgid "Dry today"
 msgstr ""
 
-#: ui/popupMainView.js:134
+#: ui/popupMainView.js:136
 msgid "About the same as yesterday"
 msgstr ""
 
-#: ui/popupMainView.js:150
+#: ui/popupMainView.js:152
 msgid "Couldn't update"
 msgstr ""
 
-#: ui/popupMainView.js:160
+#: ui/popupMainView.js:162
 msgid "Preferences"
 msgstr ""
 
 #. Translators: Label of today's line in the legend and in the 7-day list
-#: ui/popupMainView.js:244 ui/popupMainView.js:693
+#: ui/popupMainView.js:246 ui/popupMainView.js:726
 msgid "Today"
 msgstr ""
 
 #. Translators: Legend of the dashed line: the same hours one day earlier
-#: ui/popupMainView.js:250
+#: ui/popupMainView.js:252
 msgid "Day before"
 msgstr ""
 
-#: ui/popupMainView.js:289
+#: ui/popupMainView.js:291
 msgid "Next hours"
 msgstr ""
 
-#: ui/popupMainView.js:357
+#: ui/popupMainView.js:359
 msgid "7 days"
 msgstr ""
 
 #. Translators: Title of the card with the moon phase
-#: ui/popupMainView.js:404
+#: ui/popupMainView.js:406
 msgid "Moon"
 msgstr ""
 
 #. Translators: Footer. Open-Meteo and CAMS are data source names. The dot separates them.
-#: ui/popupMainView.js:418
+#: ui/popupMainView.js:420
 msgid "Weather and air data: Open-Meteo · CAMS"
 msgstr ""
 
+#. Translators: Accessible name of the coffee-cup button in the popup footer
+#: ui/popupMainView.js:443
+msgid "Support Skylet"
+msgstr ""
+
 #. Translators: Shown in the popup when the air quality dot is on. %s is the air quality level name, for example "Poor".
-#: ui/popupMainView.js:451
+#: ui/popupMainView.js:484
 #, javascript-format
 msgid "Air quality: %s"
 msgstr ""
 
-#: ui/popupMainView.js:453 prefs/generalPage.js:102
+#: ui/popupMainView.js:486 prefs/generalPage.js:101
 msgid "No location set"
 msgstr ""
 
 #. Translators: %d is how much of the moon is lit, in percent. The full moon label shows only this.
-#: ui/popupMainView.js:486
+#: ui/popupMainView.js:519
 #, javascript-format
 msgid "%d%% lit"
 msgstr ""
 
 #. Translators: The first %d is how much of the moon is lit, in percent. The second %d is the number of days until the full moon. The dot separates the two parts.
-#: ui/popupMainView.js:488
+#: ui/popupMainView.js:521
 #, javascript-format
 msgid "%d%% lit · full in %d day"
 msgid_plural "%d%% lit · full in %d days"
@@ -786,151 +791,162 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. Translators: Moon rise and set times. Each %s is a clock time, e.g. Rise 18:42 · Set 06:10. The dot separates the two parts.
-#: ui/popupMainView.js:490
+#: ui/popupMainView.js:523
 #, javascript-format
 msgid "Rise %s · Set %s"
 msgstr ""
 
 #. Translators: Apparent temperature, then the day's high (H) and low (L) temperatures. Each %s is a temperature. The dot separates the parts.
-#: ui/popupMainView.js:531
+#: ui/popupMainView.js:564
 #, javascript-format
 msgid "Feels like %s · H %s L %s"
 msgstr ""
 
 #. Translators: UV is ultraviolet. %s is the UV index number.
-#: ui/popupMainView.js:541
+#: ui/popupMainView.js:574
 #, javascript-format
 msgid "UV %s"
 msgstr ""
 
 #. Translators: The two %s are the start and end clock times of the likely rain, e.g. 14:00–16:00
-#: ui/popupMainView.js:551
+#: ui/popupMainView.js:584
 #, javascript-format
 msgid "Rain likely %s–%s"
 msgstr ""
 
-#: prefs/aboutPage.js:20
+#: prefs/aboutPage.js:28
 msgid "About"
 msgstr ""
 
-#: prefs/aboutPage.js:23
+#: prefs/aboutPage.js:31
 msgid "Version"
 msgstr ""
 
-#: prefs/aboutPage.js:26
+#: prefs/aboutPage.js:35
 msgid "Data sources"
 msgstr ""
 
 #. Translators: CC BY 4.0 is a licence name. The dot separates the two parts.
-#: prefs/aboutPage.js:28
+#: prefs/aboutPage.js:37
 msgid "Weather and air data · CC BY 4.0"
 msgstr ""
 
 #. Translators: Subtitle of the link to the data licence
-#: prefs/aboutPage.js:30
+#: prefs/aboutPage.js:39
 msgid "Licence of the Open-Meteo data"
 msgstr ""
 
-#: prefs/aboutPage.js:31
+#: prefs/aboutPage.js:40
 msgid "Copernicus Atmosphere Monitoring Service, air quality forecast"
 msgstr ""
 
-#: prefs/aboutPage.js:35
+#: prefs/aboutPage.js:44
 msgid "License"
 msgstr ""
 
-#: prefs/aboutPage.js:36
+#: prefs/aboutPage.js:45
 msgid "This program comes with absolutely no warranty."
 msgstr ""
 
 #. Translators: Label of a link to the source code repository
-#: prefs/aboutPage.js:39
+#: prefs/aboutPage.js:48
 msgid "Source code"
 msgstr ""
 
+#: prefs/aboutPage.js:53
+msgid "Support"
+msgstr ""
+
+#. Translators: Headline of the support section on the About page
+#: prefs/aboutPage.js:63
+msgid "Buy the cloud a coffee"
+msgstr ""
+
+#. Translators: Subtitle of the support section on the About page
+#: prefs/aboutPage.js:65
+msgid "Skylet is free and stays free."
+msgstr ""
+
+#. Translators: Label of a link to the issue tracker
+#: prefs/aboutPage.js:88
+msgid "Report a problem"
+msgstr ""
+
 #. Translators: Temperature unit symbols: degrees Celsius and degrees Fahrenheit
-#: prefs/generalPage.js:39 prefs/generalPage.js:75
+#: prefs/generalPage.js:38 prefs/generalPage.js:74
 msgid "°C"
 msgstr ""
 
-#: prefs/generalPage.js:39 prefs/generalPage.js:75
+#: prefs/generalPage.js:38 prefs/generalPage.js:74
 msgid "°F"
 msgstr ""
 
 #. Translators: %s is the temperature unit symbol, °C or °F
-#: prefs/generalPage.js:75
+#: prefs/generalPage.js:74
 #, javascript-format
 msgid "Ignore changes under (%s)"
 msgstr ""
 
-#: prefs/generalPage.js:94
+#: prefs/generalPage.js:93
 msgid "General"
 msgstr ""
 
-#: prefs/generalPage.js:96
+#: prefs/generalPage.js:95
 msgid "Location"
 msgstr ""
 
 #. Translators: Button that opens the location search
-#: prefs/generalPage.js:110
+#: prefs/generalPage.js:109
 msgid "Change…"
 msgstr ""
 
-#: prefs/generalPage.js:115
+#: prefs/generalPage.js:114
 msgid "Units"
 msgstr ""
 
-#: prefs/generalPage.js:119
+#: prefs/generalPage.js:118
 msgid "Wind speed"
 msgstr ""
 
-#: prefs/generalPage.js:123
+#: prefs/generalPage.js:122
 msgid "Compare with yesterday"
 msgstr ""
 
-#: prefs/generalPage.js:126
+#: prefs/generalPage.js:125
 msgid "Show comparison"
 msgstr ""
 
-#: prefs/generalPage.js:130
+#: prefs/generalPage.js:129
 msgid "Compare using"
 msgstr ""
 
-#: prefs/generalPage.js:132
+#: prefs/generalPage.js:131
 msgid "Actual"
 msgstr ""
 
-#: prefs/generalPage.js:136
+#: prefs/generalPage.js:135
 msgid "Data"
 msgstr ""
 
-#: prefs/generalPage.js:139
+#: prefs/generalPage.js:138
 msgid "Refresh every"
 msgstr ""
 
 #. Translators: %d is a number of minutes in the refresh interval list
-#: prefs/generalPage.js:141
+#: prefs/generalPage.js:140
 #, javascript-format
 msgid "%d minute"
 msgid_plural "%d minutes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: prefs/generalPage.js:146
-msgid "Support"
-msgstr ""
-
-#. Translators: Subtitle of the donation links
-#: prefs/generalPage.js:150 prefs/generalPage.js:152
-msgid "Support the development"
-msgstr ""
-
-#: prefs/generalPage.js:153
-msgid "Report a problem"
-msgstr ""
-
 #: prefs/locationDialog.js:19
 msgid "Change location"
+msgstr ""
+
+#. Translators: short thank-you shown next to the cloud mascot after a click on a donation button.
+#: prefs/mascot.js:354
+msgid "Thank you!"
 msgstr ""
 
 #: prefs/panelPage.js:26
