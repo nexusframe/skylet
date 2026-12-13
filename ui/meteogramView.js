@@ -5,6 +5,7 @@
 import Cairo from 'cairo';
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
+import PangoCairo from 'gi://PangoCairo';
 import St from 'gi://St';
 
 import {gettext as _, pgettext} from 'resource:///org/gnome/shell/extensions/extension.js';
@@ -14,7 +15,7 @@ import {
     PRECIPITATION_COLORS, shadeHours, TEMPERATURE_COLOR, traceLine,
 } from './chartDrawing.js';
 import {centeredScale, findNowIndex, meteogramHours, zeroBasedScale} from '../lib/forecast.js';
-import {convertTemperature, convertTemperatureDifference, convertWindSpeed, windUnitLabel} from '../lib/units.js';
+import {convertTemperature, convertTemperatureDifference, convertWindSpeed, formatScaleNumber, windUnitLabel} from '../lib/units.js';
 
 const BACK_ICON_SIZE = 16;
 const FOOTER_OPACITY = 180;
@@ -49,6 +50,11 @@ const PRESSURE_AREA_ALPHA = 0.12;
 const LINE_DASH = [4, 3];
 const GREEN_COLOR = [0.341, 0.89, 0.537];
 const GUST_COLOR = [0.722, 0.722, 0.745];
+const FREEZING_LINE_COLOR = [0.384, 0.627, 0.918];
+const FREEZING_LINE_ALPHA = 0.7;
+const DAY_NAME_BAND = 12;
+const DAY_NAME_GAP = 3;
+const DAY_NAME_ALPHA = 0.85;
 
 function createLineSwatch(styleClass) {
     return new St.Widget({style_class: styleClass});
@@ -67,6 +73,7 @@ class MeteogramView extends St.BoxLayout {
         super({vertical: true, style_class: 'skylet-popup'});
 
         this._hours = [];
+        this._freezingPoint = 0;
         this._series = {cloudsHigh: [], cloudsMid: [], cloudsLow: []};
         this._scales = {temperature: null, precipitation: null, wind: null, pressure: null};
 
@@ -154,7 +161,7 @@ class MeteogramView extends St.BoxLayout {
             {swatch: createLineSwatch('skylet-legend-today'), text: temperature},
             {swatch: createDashSwatch('skylet-legend-dash-temperature'), text: feelsLike},
             {swatch: createLineSwatch('skylet-legend-green'), text: dewPoint},
-        ], area => this._drawPanel(area, this._scales.temperature, 0, (cr, plot) => this._drawTemperature(cr, plot)));
+        ], area => this._drawPanel(area, this._scales.temperature, DAY_NAME_BAND, (cr, plot) => this._drawTemperatureContent(cr, plot)));
         this._precipitationPanel = this._buildPanel(precipitationTitle, [
             {swatch: createLineSwatch('skylet-legend-rain'), text: rain},
             {swatch: createLineSwatch('skylet-legend-snow'), text: snow},
@@ -248,7 +255,7 @@ class MeteogramView extends St.BoxLayout {
         this._windPanel.unitLabel.text = windUnitLabel(windUnit, _);
         // Translators: Hectopascal, unit of air pressure
         this._pressurePanel.unitLabel.text = _('hPa');
-        this._cloudsPanel.unitLabel.text = '%';
+        this._cloudsPanel.unitLabel.text = '';
 
         const hasPrecipitation = kind => this._hours.some(hour => hour.precipitationKind === kind && hour.precipitation >= PRECIPITATION_MIN_MM);
         this._precipitationPanel.legendBoxes[0].visible = hasPrecipitation('rain');
@@ -273,28 +280,36 @@ class MeteogramView extends St.BoxLayout {
             cloudsHigh: hours.map(hour => hour.cloudCoverHigh),
         };
         this._series = series;
+        this._freezingPoint = convertTemperature(0, temperatureUnit);
         this._scales = {
             temperature: centeredScale([...series.temperature, ...series.apparent, ...series.dewPoint], convertTemperatureDifference(8, temperatureUnit)),
-            precipitation: zeroBasedScale(series.precipitation, 2),
+            precipitation: zeroBasedScale(series.precipitation, 1),
             wind: zeroBasedScale([...series.windSpeed, ...series.windGusts], convertWindSpeed(20, windUnit)),
             pressure: centeredScale(series.pressure, 10),
         };
     }
 
     _numberLabels(scale) {
-        return [scale.min, (scale.min + scale.max) / 2, scale.max].map(value => ({value, left: String(value), right: String(value)}));
+        const count = Math.round((scale.max - scale.min) / scale.step) + 1;
+        const marks = Array.from({length: count}, (_unused, index) => {
+            const value = Number((scale.min + index * scale.step).toFixed(6));
+            return {value, text: formatScaleNumber(value)};
+        });
+        return {left: marks, right: marks};
     }
 
     _chanceLabels(scale) {
-        return [0, 50, 100].map(percent => {
+        const right = [0, 50, 100].map(percent => {
             const value = scale.min + (scale.max - scale.min) * percent / 100;
             // Translators: %d is a percentage. %% prints the percent sign. Scale mark for the chance of precipitation.
-            return {value, left: String(value), right: _('%d%%').format(percent)};
+            return {value, text: _('%d%%').format(percent)};
         });
+        return {left: this._numberLabels(scale).left, right};
     }
 
     _cloudLayerLabels() {
-        return this._cloudLayerNames.map((name, row) => ({value: CLOUD_SCALE.max - row - 0.5, left: name, right: name}));
+        const marks = this._cloudLayerNames.map((name, row) => ({value: CLOUD_SCALE.max - row - 0.5, text: name}));
+        return {left: marks, right: marks};
     }
 
     _drawPanel(area, scale, topBand, drawContent, makeLabels = labelScale => this._numberLabels(labelScale)) {
@@ -314,9 +329,9 @@ class MeteogramView extends St.BoxLayout {
         const bottom = height - Math.ceil(labelHeight / 2);
 
         const positionY = value => bottom - (value - scale.min) / (scale.max - scale.min) * (bottom - top);
-        const labels = scale === null ? [] : makeLabels(scale);
-        const marks = labels.map(label => ({y: positionY(label.value), text: label.left}));
-        const rightMarks = labels.map(label => ({y: positionY(label.value), text: label.right}));
+        const labels = scale === null ? {left: [], right: []} : makeLabels(scale);
+        const marks = labels.left.map(label => ({y: positionY(label.value), text: label.text}));
+        const rightMarks = labels.right.map(label => ({y: positionY(label.value), text: label.text}));
         drawGridLabels(cr, layout, marks, plotLeft - LABEL_GAP, rgb);
         drawGridLabels(cr, layout, rightMarks, plotRight + LABEL_GAP, rgb, true);
 
@@ -325,7 +340,7 @@ class MeteogramView extends St.BoxLayout {
         this._drawBackground(cr, {positionX, slot, height, rgb});
         drawGridLines(cr, marks, positionX(0) - slot / 2, plotRight, rgb);
         if (scale !== null)
-            drawContent(cr, {positionX, positionY, slot, top, bottom, rgb});
+            drawContent(cr, {positionX, positionY, slot, top, bottom, rgb, scale, layout, plotRight});
 
         cr.$dispose();
     }
@@ -346,7 +361,36 @@ class MeteogramView extends St.BoxLayout {
         cr.stroke();
     }
 
+    _drawTemperatureContent(cr, plot) {
+        this._drawTemperature(cr, plot);
+        this._drawDayNames(cr, plot);
+    }
+
+    _drawFreezingLine(cr, plot) {
+        if (!(plot.scale.min < this._freezingPoint && this._freezingPoint < plot.scale.max))
+            return;
+        const lineY = Math.round(plot.positionY(this._freezingPoint)) + 0.5;
+        cr.setSourceRGBA(...FREEZING_LINE_COLOR, FREEZING_LINE_ALPHA);
+        cr.setLineWidth(1);
+        cr.moveTo(plot.positionX(0) - plot.slot / 2, lineY);
+        cr.lineTo(plot.plotRight, lineY);
+        cr.stroke();
+    }
+
+    _drawDayNames(cr, plot) {
+        cr.setSourceRGBA(...plot.rgb, DAY_NAME_ALPHA);
+        for (const [index, hour] of this._hours.entries()) {
+            if (!hour.isMidnight)
+                continue;
+            const textWidth = measureText(plot.layout, hour.weekday).width;
+            const x = Math.min(plot.positionX(index) + DAY_NAME_GAP, plot.plotRight - textWidth);
+            cr.moveTo(x, 0);
+            PangoCairo.show_layout(cr, plot.layout);
+        }
+    }
+
     _drawTemperature(cr, plot) {
+        this._drawFreezingLine(cr, plot);
         cr.setLineJoin(Cairo.LineJoin.ROUND);
         this._strokeSeries(cr, this._series.dewPoint, plot, GREEN_COLOR, 1);
         cr.setDash(LINE_DASH, 0);
