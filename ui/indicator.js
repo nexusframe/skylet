@@ -67,7 +67,7 @@ class SkyletIndicator extends PanelMenu.Button {
         this._firstRunView.visible = false;
         this._airQualityView = new AirQualityView(() => {
             this._showMainView();
-            this._view.focusAirCard();
+            this._focusForKeyboard(() => this._view.focusAirCard());
         }, uri => this._openLink(uri));
         this._airQualityView.visible = false;
         this._detailDate = null;
@@ -75,7 +75,7 @@ class SkyletIndicator extends PanelMenu.Button {
         this._dayDetailView.visible = false;
         this._meteogramView = new MeteogramView(() => {
             this._showMainView();
-            this._view.focusNextHoursCard();
+            this._focusForKeyboard(() => this._view.focusNextHoursCard());
         }, uri => this._openLink(uri));
         this._meteogramView.visible = false;
         const viewItem = new PopupMenu.PopupBaseMenuItem({activate: false, hover: false, can_focus: false});
@@ -153,7 +153,16 @@ class SkyletIndicator extends PanelMenu.Button {
         this._view.visible = false;
         this._dayDetailView.visible = true;
         this._scrollToTop();
-        this._dayDetailView.focusBackButton();
+        this._focusForKeyboard(() => this._dayDetailView.focusBackButton());
+    }
+
+    _focusForKeyboard(focusTarget) {
+        const event = Clutter.get_current_event();
+        const eventType = event === null ? null : event.type();
+        if (eventType === Clutter.EventType.KEY_PRESS || eventType === Clutter.EventType.KEY_RELEASE)
+            focusTarget();
+        else
+            this.menu.actor.grab_key_focus();
     }
 
     _openLink(uri) {
@@ -168,7 +177,7 @@ class SkyletIndicator extends PanelMenu.Button {
     _closeDayDetail() {
         const date = this._detailDate;
         this._showMainView();
-        this._view.focusDayRow(date);
+        this._focusForKeyboard(() => this._view.focusDayRow(date));
     }
 
     _updateDayDetail(state) {
@@ -188,7 +197,7 @@ class SkyletIndicator extends PanelMenu.Button {
         this._view.visible = false;
         this._meteogramView.visible = true;
         this._scrollToTop();
-        this._meteogramView.focusBackButton();
+        this._focusForKeyboard(() => this._meteogramView.focusBackButton());
     }
 
     _updateMeteogram(state) {
@@ -199,7 +208,7 @@ class SkyletIndicator extends PanelMenu.Button {
         this._view.visible = false;
         this._airQualityView.visible = true;
         this._scrollToTop();
-        this._airQualityView.focusBackButton();
+        this._focusForKeyboard(() => this._airQualityView.focusBackButton());
     }
 
     _updateDisplay() {

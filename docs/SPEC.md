@@ -116,7 +116,7 @@ Pages:
 - **About**: version, data sources and attribution, license.
 
 ### 2.7 Meteogram view
-Back button ("← Meteogram") returns to the main view; focus goes back to the Next hours card. Closing the menu resets to the main view. Look: ICM-style fills, backgrounds and legends (owner decision 2026-12-13, option 3).
+Back button ("← Meteogram") returns to the main view. After a keyboard activation, focus goes back to the Next hours card; after a mouse click, no item takes focus. Reason: a focus ring after a mouse click looks like a stuck selection (owner report 2026-12-13). The same rule applies when the day detail, air quality and meteogram views open (focus on their back button) and close (focus on the item that opened them). Closing the menu resets to the main view. Look: ICM-style fills, backgrounds and legends (owner decision 2026-12-13, option 3).
 - 45 hours from the Now slot (Now to +44 h; fewer when the data ends earlier) on a 48-slot axis. Each drawing area has a 28 px value-label column on the left and on the right; `plotWidth` = width − 56. Hour `i` sits at `x = 28 + (i + 3) × plotWidth / 48`. Reason: hour `6k` is the centre of time column `k`, all panels line up, and hours +45 to +47 would fall on the label column.
 - Time row above the panels: 8 St labels, one every 6 hours: "Now", then `HH:MM`; an hour at 00:00 shows the short weekday name instead. The row has the same 28 px margins on both sides.
 - 5 panels, each an St title row (name, unit), one `St.DrawingArea` (72 px) and an St legend row under it. The legend names every series of the panel; items for rain, snow, freezing rain and fog show only when the hours contain them. Pressure has no legend (one series).
