@@ -130,6 +130,8 @@ class MeteogramView extends St.BoxLayout {
         const freezingRain = _('Freezing rain');
         // Translators: Legend of a meteogram panel: line of the chance of precipitation
         const chance = _('Chance');
+        // Translators: Legend of the meteogram precipitation panel when no hour has precipitation
+        const noPrecipitation = _('No precipitation');
         // Translators: Legend of a meteogram panel
         const wind = _('Wind');
         // Translators: Legend of a meteogram panel. Wind gusts are short strong wind peaks.
@@ -166,6 +168,7 @@ class MeteogramView extends St.BoxLayout {
             {swatch: createLineSwatch('skylet-legend-rain'), text: rain},
             {swatch: createLineSwatch('skylet-legend-snow'), text: snow},
             {swatch: createLineSwatch('skylet-legend-freezing'), text: freezingRain},
+            {swatch: null, text: noPrecipitation},
             {swatch: createLineSwatch('skylet-legend-chance'), text: chance},
         ], area => this._drawPanel(area, this._scales.precipitation, 0, (cr, plot) => this._drawPrecipitation(cr, plot),
             scale => this._chanceLabels(scale)));
@@ -193,9 +196,11 @@ class MeteogramView extends St.BoxLayout {
         const legendRow = new St.BoxLayout({style_class: 'skylet-meteogram-legend', visible: legendItems.length > 0});
         const legendBoxes = [];
         for (const item of legendItems) {
-            item.swatch.y_align = center;
             const legendBox = new St.BoxLayout({style_class: 'skylet-hours-legend', y_align: center});
-            legendBox.add_child(item.swatch);
+            if (item.swatch !== null) {
+                item.swatch.y_align = center;
+                legendBox.add_child(item.swatch);
+            }
             legendBox.add_child(new St.Label({text: item.text, y_align: center}));
             legendRow.add_child(legendBox);
             legendBoxes.push(legendBox);
@@ -261,6 +266,7 @@ class MeteogramView extends St.BoxLayout {
         this._precipitationPanel.legendBoxes[0].visible = hasPrecipitation('rain');
         this._precipitationPanel.legendBoxes[1].visible = hasPrecipitation('snow');
         this._precipitationPanel.legendBoxes[2].visible = hasPrecipitation('freezing');
+        this._precipitationPanel.legendBoxes[3].visible = !this._hours.some(hour => hour.precipitation >= PRECIPITATION_MIN_MM);
         this._cloudsPanel.legendBoxes[1].visible = this._hours.some(hour => hour.isFog);
     }
 
