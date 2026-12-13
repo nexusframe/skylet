@@ -274,6 +274,10 @@
     font-size: 0.8em;
 }
 
+.skylet-support-button {
+    margin-top: 12px;
+}
+
 .skylet-back-button {
     padding: 6px 12px;
     spacing: 4px;
@@ -285,12 +289,14 @@
     background-color: rgba(127, 127, 127, 0.2);
 }
 
-.skylet-footer-link {
+.skylet-footer-link,
+.skylet-support-button {
     padding: 2px 8px;
     border-radius: 8px;
 }
 
-.skylet-footer-link:hover {
+.skylet-footer-link:hover,
+.skylet-support-button:hover {
     background-color: rgba(127, 127, 127, 0.2);
 }
 
@@ -424,13 +430,15 @@
 .skylet-card-button:focus,
 .skylet-day-button:focus,
 .skylet-back-button:focus,
-.skylet-footer-link:focus {
+.skylet-footer-link:focus,
+.skylet-support-button:focus {
     box-shadow: inset 0 0 0 2px rgba(120, 174, 237, 0.8);
 }
 
 .skylet-day-button:focus,
 .skylet-back-button:focus,
-.skylet-footer-link:focus {
+.skylet-footer-link:focus,
+.skylet-support-button:focus {
     background-color: rgba(127, 127, 127, 0.1);
 }
 

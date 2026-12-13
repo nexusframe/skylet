@@ -24,7 +24,7 @@ Description for extensions.gnome.org:
 
 > Weather in your top bar: hourly and 7-day forecast, comparison with yesterday ("3° warmer than yesterday"), air quality (European AQI), moon phase. Powered by Open-Meteo, no API key needed.
 
-Donations: `metadata.json` field `"donations": {"buymeacoffee": "<handle>", "kofi": "<handle>"}`. Each value is a handle, not a URL. Fill in the handles in milestone 4. Do not add the `donations` key before milestone 4. Reason: EGO requires that `donations` is dropped when it has no keys. No paid features. Open-Meteo terms allow voluntary donations on the free tier.
+Donations: `metadata.json` field `"donations"` with any of the keys `kofi`, `buymeacoffee`, `github` (GitHub Sponsors). Each value is one handle string, not a URL. Keep only the keys that have a real account (owner 2026-12-13: Ko-fi first, Buy Me a Coffee and GitHub Sponsors maybe later). Fill in the handles in milestone 4. Do not add the `donations` key before milestone 4. Reason: EGO requires that `donations` is dropped when it has no keys. No paid features. Open-Meteo terms allow voluntary donations on the free tier.
 
 `metadata.json` also declares `uuid`, `name`, `description`, `shell-version`, `url`, `settings-schema`, `gettext-domain` and `version-name` (e.g. `"1.0"`). Do not add `version`. Reason: EGO sets it.
 `version-name` is the only source of the version. The User-Agent (§3) and the About page read it with `this.metadata['version-name']`. Reason: `version` exists only after installation from EGO. GNOME 46 accepts the key without a log warning (tested on 2026-11-30 in a nested and a real session).
@@ -77,7 +77,9 @@ Sections have a fixed order. Width is fixed at ~420 px.
 5. **7 days**: rows with day name, icon, precipitation chance, low, range bar (shared min/max across the week), high. Today's row shows a white dot at the current temperature. Clicking a row opens **Day detail** for that day.
 6. **Air quality** card: AQI number, level name + coloured dot, "Better than yesterday (41)". Click → Air quality view.
 7. **Moon** card: phase icon, phase name, "% lit · full in N days", moonrise and moonset.
-8. **Footer**: "Weather and air data: Open-Meteo · CAMS" (required attribution).
+8. **Footer**: "Weather and air data: Open-Meteo · CAMS" (required attribution), centred.
+   - A small coffee-cup icon (`icons/cup-symbolic.svg`, 16 px, `St.Button` with `can_focus`) sits at the right end of the footer row, dimmed like the footer text; full opacity on hover and focus. Accessible name: "Support Skylet". Shown only when `metadata.json` has at least one donation handle (§1).
+   - A click closes the menu and opens Preferences on the About page (§2.6). Reason: the cup is a quiet hint; the donation text and the mascot live in About, nothing opens a payment page without a second click (owner decision 2026-12-13: "nothing pushy, a humorous easter egg").
 
 Air and Moon cards sit side by side.
 
@@ -111,9 +113,13 @@ Pages:
   - Units: temperature °C/°F, wind km/h · m/s · mph · kn. No precipitation unit: the popup shows only the chance of rain in % (owner decision 2026-12-04).
   - Compare with yesterday: switch, compare using feels-like/actual, ignore changes under N°. N is shown in the user's temperature unit.
   - Data: refresh interval 15/30/60 min.
-  - Support: donation link, report a problem link.
 - **Panel**: show rain or snow dot, show air-quality dot, air-quality dot threshold (`Adw.SpinRow`), moon icon at night.
-- **About**: version, data sources and attribution, license.
+- **About**: version, **Support** (below), data sources and attribution, license.
+  - **Support** group: the cloud mascot (left), a short text and one donation button per handle (right), then the "Report a problem" link row. Text: title "Buy the cloud a coffee", subtitle "Skylet is free and stays free." Buttons are neutral pills (`pill` style, not `suggested-action`), in this order: "Ko-fi" → `https://ko-fi.com/<handle>`, "Buy Me a Coffee" → `https://buymeacoffee.com/<handle>`, "GitHub Sponsors" → `https://github.com/sponsors/<handle>`. The buttons wrap on a narrow window. Without any handle, the mascot and the text are hidden and only "Report a problem" stays. Reason: owner decision 2026-12-13, nothing pushy; more platforms may follow.
+  - **Mascot**: a cloud with eyes and two short legs, drawn with Cairo in a `Gtk.DrawingArea` (about 140 × 110 px) in `prefs/mascot.js`. It is decorative: not focusable, hidden from screen readers. Poses (owner approved the style 2026-12-13): idle, blink, whistle (pursed mouth, eyes up, two notes), glance at the button, shy (worried brows, eyes down and away, blush, one foot scuffs a small heart into a sand line), puppy eyes (big glossy pupils, worried brows, blush), happy (closed smiling eyes, hop, three hearts rise, "Thank you!").
+  - Timeline: idle with a blink every 3–6 s. About every 10 s one episode: whistle (2.5 s) → glance at the button (0.8 s) → shy with the foot scuffing (2.5 s) → idle. While the pointer is over a donation button or one has key focus: puppy eyes, looking at the buttons. A click: happy for 2 s, and the link opens at once. A pose change eases over 200 ms.
+  - The animation runs only while the mascot is mapped (GTK tick callback). With `gtk-enable-animations` off: no timeline and no easing; idle stays, puppy eyes and happy still show as static poses. Reason: GNOME "Reduce animation" setting.
+  - The mascot palette is fixed artwork (§6); everything else in prefs follows the system style. No donation is detected: the extension has no telemetry.
 
 ### 2.7 Meteogram view
 Back button ("← Meteogram") returns to the main view. After a keyboard activation, focus goes back to the Next hours card; after a mouse click, no item takes focus. Reason: a focus ring after a mouse click looks like a stuck selection (owner report 2026-12-13). The same rule applies when the day detail, air quality and meteogram views open (focus on their back button) and close (focus on the item that opened them). Closing the menu resets to the main view. Look: ICM-style fills, backgrounds and legends (owner decision 2026-12-13, option 3).
@@ -277,9 +283,11 @@ One state at a time:
 | `aqi-dot-threshold` | u (European AQI, 20–100) | 60 |
 | `panel-dot-rain` / `panel-dot-aqi` | b | true |
 | `panel-moon-icon` | b | true |
+| `prefs-page` | s (`''`/`about`) | `''` |
 
 Use `<choices>` in the schema for string keys and `<range>` for number keys.
 No location means `location-name` is `''`.
+`prefs-page` is a hand-over, not a user setting: the popup cup (§2.3) sets `about` before it opens Preferences; Preferences show that page and reset the key to `''`. Reason: GNOME 46 passes no page option to `fillPreferencesWindow()` (owner approved the key 2026-12-13). No UI row.
 The extension listens to `changed` on settings and rebuilds only the affected part.
 
 ---
@@ -302,6 +310,8 @@ The popup inherits GNOME Shell styling; only these are custom (put them in `styl
 | Rain dot | `#62A0EA` |
 | Snow dot | `#FFFFFF` |
 | Air dot / warning | `#FF7800` |
+| Mascot (prefs only): fill / outline / pupils | `#EEF3FA` dark style, `#FFFFFF` light style / `#8C9EB8` / `#21263A` |
+| Mascot: hearts / blush / sand line | `#ED5C80` / `#FA8C9E` alpha 0.55 / `#736652` dark, `#C7B38C` light |
 | AQI Good / Fair / Moderate / Poor / Very poor / Extremely poor | `#2EC27E` / `#A6D94C` / `#F6D32D` / `#FF7800` / `#E01B24` / `#9141AC` |
 
 European AQI bands (Open-Meteo): 0–20 Good, 20–40 Fair, 40–60 Moderate, 60–80 Poor, 80–100 Very poor, 100+ Extremely poor.

@@ -28,10 +28,11 @@ const MOON_ICON_COUNT = 8;
 
 export const SkyletIndicator = GObject.registerClass(
 class SkyletIndicator extends PanelMenu.Button {
-    constructor(settings, versionName, extensionDir, openPreferences) {
+    constructor(settings, versionName, extensionDir, openPreferences, hasDonation) {
         super(0.0, 'Skylet');
 
         this._settings = settings;
+        this._openPreferences = openPreferences;
         this._focusSourceId = null;
 
         const iconsDir = extensionDir.get_child('icons');
@@ -55,7 +56,8 @@ class SkyletIndicator extends PanelMenu.Button {
             this.menu.close();
             openPreferences();
         }, () => this._showAirQualityView(), date => this._showDayDetailView(date),
-            () => this._showMeteogramView(), uri => this._openLink(uri));
+            () => this._showMeteogramView(), uri => this._openLink(uri),
+            hasDonation ? {gicon: new Gio.FileIcon({file: iconsDir.get_child('cup-symbolic.svg')}), onOpen: () => this._openSupport()} : null);
         this._hasLocation = this._settings.get_string('location-name') !== '';
         this._firstRunView = new FirstRunView(
             (query, cancellable) => this._controller.searchPlaces(query, cancellable),
@@ -163,6 +165,12 @@ class SkyletIndicator extends PanelMenu.Button {
             focusTarget();
         else
             this.menu.actor.grab_key_focus();
+    }
+
+    _openSupport() {
+        this.menu.close();
+        this._settings.set_string('prefs-page', 'about');
+        this._openPreferences();
     }
 
     _openLink(uri) {

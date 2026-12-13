@@ -86,5 +86,14 @@
       <summary>Show the moon phase as the panel icon on clear nights</summary>
     </key>
 
+    <key name="prefs-page" type="s">
+      <choices>
+        <choice value=""/>
+        <choice value="about"/>
+      </choices>
+      <default>''</default>
+      <summary>Page to show when Preferences open</summary>
+    </key>
+
   </schema>
 </schemalist>

@@ -39,6 +39,8 @@ const DAY_BEFORE_DASH = [4, 3];
 const NOW_DOT_RADIUS = 3;
 const CHEVRON_ICON_SIZE = 16;
 const FOOTER_OPACITY = 180;
+const FULL_OPACITY = 255;
+const CUP_ICON_SIZE = 16;
 const DAY_ROW_COUNT = 7;
 const DAY_ICON_SIZE = 24;
 const DAY_BAR_WIDTH = 140;
@@ -137,7 +139,7 @@ function secondaryComparisonText(secondary) {
 
 export const PopupMainView = GObject.registerClass(
 class PopupMainView extends St.BoxLayout {
-    constructor(onOpenPreferences, onOpenAirQuality, onOpenDay, onOpenMeteogram, onOpenLink) {
+    constructor(onOpenPreferences, onOpenAirQuality, onOpenDay, onOpenMeteogram, onOpenLink, support) {
         super({vertical: true, style_class: 'skylet-popup'});
 
         this._precipitationReasonLabel = new St.Label({style_class: 'skylet-reason'});
@@ -173,7 +175,7 @@ class PopupMainView extends St.BoxLayout {
         this._buildNextHoursSection(onOpenMeteogram);
         this._buildSevenDaysSection(onOpenDay);
         this._buildCardsSection(onOpenAirQuality);
-        this._buildFooter(onOpenLink);
+        this._buildFooter(onOpenLink, support);
     }
 
     _buildCurrentSection() {
@@ -413,12 +415,43 @@ class PopupMainView extends St.BoxLayout {
         this.add_child(this._cardsSection);
     }
 
-    _buildFooter(onOpenLink) {
+    _buildFooter(onOpenLink, support) {
         // Translators: Footer. Open-Meteo and CAMS are data source names. The dot separates them.
         const label = new St.Label({text: _('Weather and air data: Open-Meteo · CAMS'), opacity: FOOTER_OPACITY});
-        this._footerLabel = new St.Button({style_class: 'skylet-footer skylet-footer-link', can_focus: true, x_align: Clutter.ActorAlign.CENTER, child: label});
-        this._footerLabel.connect('clicked', () => onOpenLink('https://open-meteo.com/'));
-        this.add_child(this._footerLabel);
+        const attribution = new St.Button({
+            style_class: 'skylet-footer skylet-footer-link', can_focus: true, x_expand: true, x_align: Clutter.ActorAlign.CENTER, child: label,
+        });
+        attribution.connect('clicked', () => onOpenLink('https://open-meteo.com/'));
+
+        this._footerRow = new St.BoxLayout();
+        if (support === null) {
+            this._footerRow.add_child(attribution);
+        } else {
+            const supportButton = this._buildSupportButton(support);
+            const spacer = new St.Widget();
+            spacer.add_constraint(new Clutter.BindConstraint({source: supportButton, coordinate: Clutter.BindCoordinate.WIDTH}));
+            this._footerRow.add_child(spacer);
+            this._footerRow.add_child(attribution);
+            this._footerRow.add_child(supportButton);
+        }
+        this.add_child(this._footerRow);
+    }
+
+    _buildSupportButton({gicon, onOpen}) {
+        const button = new St.Button({
+            // Translators: Accessible name of the coffee-cup button in the popup footer
+            style_class: 'skylet-support-button', can_focus: true, accessible_name: _('Support Skylet'),
+            child: new St.Icon({gicon, icon_size: CUP_ICON_SIZE}), opacity: FOOTER_OPACITY,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        const updateOpacity = () => {
+            button.opacity = button.hover || button.has_key_focus() ? FULL_OPACITY : FOOTER_OPACITY;
+        };
+        button.connect('notify::hover', updateOpacity);
+        button.connect('key-focus-in', updateOpacity);
+        button.connect('key-focus-out', updateOpacity);
+        button.connect('clicked', () => onOpen());
+        return button;
     }
 
     focusNextHoursCard() {
@@ -462,7 +495,7 @@ class PopupMainView extends St.BoxLayout {
         this._nextHoursSection.visible = forecast !== null;
         this._sevenDaysSection.visible = forecast !== null;
         this._cardsSection.visible = forecast !== null;
-        this._footerLabel.visible = forecast !== null;
+        this._footerRow.visible = forecast !== null;
         if (forecast !== null) {
             const nowIndex = findNowIndex(forecast);
             this._updateCurrentSection(forecast, nowIndex, temperatureUnit, windUnit);
