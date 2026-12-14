@@ -6,6 +6,6 @@
   "url": "https://github.com/nexusframe/skylet",
   "settings-schema": "org.gnome.shell.extensions.skylet",
   "gettext-domain": "skylet@nexusframe.github.io",
-  "version-name": "0.1",
+  "version-name": "1.0",
   "donations": {"buymeacoffee": "skylet", "kofi": "skyletapp"}
 }
