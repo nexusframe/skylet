@@ -7,5 +7,5 @@
   "settings-schema": "org.gnome.shell.extensions.skylet",
   "gettext-domain": "skylet@nexusframe.github.io",
   "version-name": "0.1",
-  "donations": {"buymeacoffee": "TODO_skylet", "kofi": "TODO_skylet"}
+  "donations": {"buymeacoffee": "skylet", "kofi": "skyletapp"}
 }
