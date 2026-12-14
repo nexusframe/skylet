@@ -1,7 +1,3 @@
-// Generated with AI for personal use.
-// Do NOT upload to extensions.gnome.org (EGO) unless you understand JavaScript
-// and can maintain this code.
-
 import PangoCairo from 'gi://PangoCairo';
 
 export const TEMPERATURE_COLOR = [1, 0.745, 0.435];
